@@ -1,0 +1,234 @@
+/* W37: the window's shell: a side list (shape-a), the row on top (shape-b) or a Home with doors (shape-c). The rows, the
+   pictures and the controls are the same in all three. Flat: no light, no fade and no picture behind words anywhere. */
+
+/* Signs (signs.ts): Android Inlay's drawings, one line weight. */
+.sg { flex: none; width: calc(var(--sz-sign) * var(--ts)); height: calc(var(--sz-sign) * var(--ts)); fill: none; stroke: currentColor; stroke-width: var(--st-icon); stroke-linecap: round; stroke-linejoin: round; }
+.sg .f { fill: currentColor; stroke: none; }
+.row.signed { padding-left: calc(var(--sp-4) + var(--sz-sign) * var(--ts) + var(--sp-4)); }
+.row.signed > .sg { position: absolute; left: var(--sp-4); top: calc(var(--row-min) / 2 + var(--sp-3) * (var(--ts) - 1)); transform: translateY(-50%); color: var(--ink-soft); transition: color var(--t-out) var(--dec); }
+.row.signed:focus-visible > .sg, body.pad .row.signed:focus > .sg { color: var(--ink); transition: none; }
+.row.signed + .row.signed::before { left: calc(var(--sp-4) + var(--sz-sign) * var(--ts) + var(--sp-4)); }
+
+/* The page's name. */
+h1.pt { font-size: var(--fs-xxl); line-height: var(--lh-xxl); font-weight: var(--fw-strong); margin: var(--sp-6) auto var(--sp-5); padding-left: var(--sp-5); }
+h2.none { margin: 0; padding: 0; }
+.page > .sub { margin-top: calc(-1 * var(--sp-1)); }
+
+/* The edge you scroll under is a line, never a fade over the words. */
+#content::before, #content::after { background: none; }
+#content::before { border-bottom: var(--hair) solid var(--divider); box-sizing: border-box; margin-left: calc(-1 * var(--side)); margin-right: calc(-1 * var(--side)); height: var(--sp-1); margin-bottom: calc(-1 * var(--sp-1)); max-width: none; background: var(--bg); }
+#content::after { height: 0; margin: 0; }
+.sec:has(> .btns)::before { display: none; }
+
+/* The picture: one frame, its name and one sentence under it (it was a frame in a frame). */
+#preview .pv-card { background: none; box-shadow: none; border-radius: 0; padding: 0; }
+#preview .pv-card > .pv-st { max-width: none; max-height: var(--sz-preview-max); border-radius: var(--r-card); }
+#preview .pv-card > .pv-cap, .pv-t { text-align: center; margin: 0 var(--sp-6); max-width: none; text-wrap: balance; }
+.pv-t { font-size: var(--fs-m); line-height: var(--lh-m); font-weight: var(--fw-strong); margin-top: var(--sp-5); margin-bottom: var(--sp-1); }
+#preview .kcard { background: none; }
+
+/* A choice's lit pill is a layer of its own, so it can glide (settings.ts glideFrom). */
+.seg:not(.step) .opt { position: relative; isolation: isolate; }
+.seg:not(.step) .opt.on { background: none; }
+.seg:not(.step) .opt.on::before { content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 100%; border-radius: var(--r-pill); background: var(--accent); }
+
+/* Themes, seen at once. */
+/* Every measure here is a multiple of 4, so it lands on whole pixels at 100, 125, 150 and 200 %. */
+.themes { min-width: 0; --tk: var(--sp-5); --tile: calc(3 * var(--tk) + 2 * var(--sp-1) + 2 * var(--sp-2)); flex: 1 0 100%; display: grid; grid-template-columns: repeat(5, var(--tile)); gap: var(--sp-3); padding: var(--sp-1) 0; }
+.opt.theme, .opt.theme:hover, .opt.theme.on { padding: 0; border-radius: var(--r-tile); background: none; }
+@media (max-width: 640px) { .themes { --tk: var(--sp-3); } } /* five in a row at the smallest window too */
+.tkeys { display: grid; grid-template-columns: repeat(3, var(--tk)); grid-auto-rows: var(--sp-4); gap: var(--sp-1); padding: var(--sp-2); border-radius: var(--r-tile); background: var(--bg); box-shadow: inset 0 0 0 var(--hair) var(--edge); }
+.tkeys i { border-radius: calc(var(--r-tile) - var(--sp-2)); background: var(--key); } /* parallel to the tile's corner: its radius less the gap */
+.tkeys i:last-child { grid-column: span 2; }
+.tkeys.lines i { box-shadow: inset 0 0 0 var(--hair) var(--line); }
+.tkeys i.lit { background: var(--accent); box-shadow: none; }
+.opt.theme:hover { box-shadow: 0 0 0 var(--st-focus) var(--c-dot-hover-ring); }
+.opt.theme.on { box-shadow: 0 0 0 var(--st-ring-gap) var(--card), 0 0 0 var(--st-ring-outer) var(--c-focus-ring-on-colour-dot); }
+.row:focus-visible .opt.theme.on, body.pad .row:focus .opt.theme.on { box-shadow: 0 0 0 var(--st-ring-gap) var(--raised), 0 0 0 var(--st-ring-outer) var(--c-focus-ring-on-colour-dot); }
+.row.signed .dots { margin-left: calc(-1 * var(--sp-2)); }
+@media (min-width: 1280px) { .row.signed .dots { --dot: calc(var(--sz-colour-dot) * min(var(--ts), 1.5)); } }
+
+/* Find */
+.find { display: flex; align-items: center; gap: var(--sp-2); height: var(--sz-pane-row); box-sizing: border-box; padding: 0 var(--sp-2) 0 var(--sp-3); border-radius: var(--r-tile); background: var(--card); box-shadow: inset 0 0 0 var(--hair) var(--edge); color: var(--ink-soft); cursor: text; }
+.find:hover { background: var(--raised); }
+.find:focus-within { box-shadow: inset 0 0 0 var(--st-focus) var(--accent); color: var(--ink); }
+.find input { flex: 1 1 auto; min-width: 0; width: 0; background: none; border: 0; outline: 0; padding: 0; color: var(--ink); font: inherit; font-size: var(--fs-s); }
+.find input::placeholder { color: var(--ink-soft); }
+.find .fk { display: inline-flex; gap: var(--sp-1); }
+.find:focus-within .fk, .find:has(input:not(:placeholder-shown)) .fk { display: none; }
+
+/* On or off, and the controller: always in view. */
+.state { display: flex; align-items: center; gap: var(--sp-3); cursor: pointer; font: inherit; font-size: var(--fs-s); color: inherit; text-align: left; background: none; border: 0; padding: 0; }
+.state > .sg { display: none; color: var(--ink-faint); }
+.state.on > .sg { color: var(--accent); }
+.state.only { cursor: default; }
+.state.only b, .state.only .switch { display: none; }
+.state .sw { display: flex; flex-direction: column; min-width: 0; }
+.state b { font-weight: var(--fw-strong); color: var(--ink); white-space: nowrap; }
+.state .sw > span { overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); color: var(--ink-soft); white-space: nowrap; }
+
+/* ---- A: the side list, on Windows' own two layers: the list on the window, the page a step above it ---- */
+body.shape-a { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.shape-a #tabs { display: none; }
+.shape-a.setup #pane { display: none; }
+.shape-a.setup { display: flex; }
+#pane { grid-row: 1 / span 2; width: calc(var(--sz-pane) * min(var(--ts), 1.4)); box-sizing: border-box; padding: var(--sp-4) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-4); }
+#panelist { position: relative; display: flex; flex-direction: column; gap: var(--sp-w2); }
+#panelist .glide { position: absolute; left: 0; right: 0; top: 0; border-radius: var(--r-tile); background: var(--accent); transition: transform var(--t-move) var(--dec); }
+#panelist .glide.still { transition: none; }
+#panelist button { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: calc(var(--sz-pane-row) * var(--ts)); padding: 0 var(--sp-2) 0 var(--sp-3); border: 0; border-radius: var(--r-tile); background: none; color: var(--ink-mid); font: inherit; font-size: var(--fs-s); text-align: left; cursor: pointer; }
+#pane .sg { width: calc(var(--sz-sign) * min(var(--ts), 1.4)); height: calc(var(--sz-sign) * min(var(--ts), 1.4)); }
+.rail #panelist button { min-height: calc(var(--sz-pane-row) * min(var(--ts), 1.4)); }
+#panelist button:hover { background: var(--c-hover); }
+#panelist button.on { color: var(--ink-dark); font-weight: var(--fw-strong); background: none; }
+#panelist .nm { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panelist .step { display: none; }
+body.pad #panelist .step { display: inline-flex; }
+#panelist button:last-child { margin-top: auto; }
+#panelist { flex: 1 1 auto; }
+#pane .state { padding: var(--sp-3); border-radius: var(--r-tile); position: relative; }
+#pane .state::before { content: ""; position: absolute; left: 0; right: 0; top: calc(-1 * var(--sp-2)); border-top: var(--hair) solid var(--divider); }
+#pane .state:not(.only):hover { background: var(--c-hover); }
+#panelist button:focus-visible, .state:focus-visible, #back:focus-visible { outline: var(--st-focus) solid var(--c-focus-ring-on-colour-dot); outline-offset: var(--st-focus); }
+.big .find .fk { display: none; }
+#pane .state .switch { margin-left: auto; }
+.shape-a #content { --bg: var(--c-layer); --card: var(--c-layer-card); --raised: var(--c-layer-raised); --c-sunken: var(--c-layer-sunken); border-top-left-radius: var(--r-tile); box-shadow: inset var(--hair) var(--hair) 0 0 var(--divider); }
+.shape-a #hints { background: var(--c-layer); }
+.shape-a h1.pt { margin-top: var(--sp-5); }
+body.two.shape-a #content > .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: calc(var(--list-column) + var(--sp-8) + var(--side-column-max)); margin-left: auto; margin-right: auto; column-gap: var(--sp-8); }
+body.two.shape-a #content > .wrap:has(> #preview) { grid-template-columns: minmax(0, min(var(--list-column), 57%)) minmax(0, 1fr); }
+body.two.shape-a #content > .wrap > #preview { width: auto; }
+/* Narrow: the list becomes a rail of signs (names on hover), as Windows' own apps do. */
+.rail #pane { width: var(--sz-pane-rail); padding-left: var(--sp-3); padding-right: var(--sp-3); }
+.rail #panelist .nm, .rail #panelist .step, .rail #pane .find .fk, .rail #pane .state .sw, .rail #pane .state .switch { display: none !important; }
+.rail #panelist button, .rail #pane .find, .rail #pane .state { justify-content: center; padding-left: 0; padding-right: 0; }
+.rail #pane .state > .sg { display: block; }
+.rail #pane .state { min-height: var(--sz-pane-row); }
+.rail #pane .find input { position: absolute; opacity: 0; pointer-events: none; }
+/* In the rail, Find opens over the page's name, and folds away again. */
+.rail #pane .find:focus-within, .rail #pane .find:has(input:not(:placeholder-shown)) { position: absolute; z-index: 9; left: var(--sp-3); width: calc(var(--sz-pane) * min(var(--ts), 1.4)); padding: 0 var(--sp-3); justify-content: flex-start; background: var(--card); }
+.rail #pane .find:focus-within input, .rail #pane .find:has(input:not(:placeholder-shown)) input { position: static; opacity: 1; pointer-events: auto; }
+.rail:has(#find:focus) h1.pt, .rail:has(#find:not(:placeholder-shown)) h1.pt { visibility: hidden; }
+.rail #pane:has(.find:focus-within, #find:not(:placeholder-shown))::before { content: ""; height: var(--sz-pane-row); }
+@media (prefers-reduced-motion: reduce) { #panelist .glide { transition: none; } }
+
+/* ---- B: the row on top, Android Inlay 1.4's: a pill each, with its sign ---- */
+.shape-b #tabs { padding: var(--sp-5) var(--sp-8) var(--sp-2); }
+.shape-b #state { margin-right: auto; }
+.shape-b #tabs .find { margin-left: auto; width: var(--sz-find-box); border-radius: var(--r-pill); flex: 0 0 auto; }
+.shape-b #state { flex: 0 0 auto; width: var(--sz-find-box); }
+.shape-b #tablist { background: none; box-shadow: none; padding: 0; gap: var(--sp-1); }
+.shape-b #tablist button, .shape-b #tablist .ind span { flex-direction: row; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); height: var(--sz-pane-row); box-sizing: border-box; }
+.shape-b #tablist button::after, .shape-b #tablist .ind span::after { display: none; }
+.shape-b #tablist button { font-weight: var(--fw-strong); background: var(--card); }
+.shape-b #tablist .ind { gap: var(--sp-1); }
+.shape-b #tabs.lean .find input, .shape-b #tabs.lean .find .fk, .shape-b #tabs.lean .state .sw { display: none; }
+.shape-b #tabs.lean .find { width: var(--sz-pane-row); padding: 0; justify-content: center; }
+.shape-b #tabs.lean #state { width: auto; }
+.shape-b #tabs.bare #tablist .sg { display: none; }
+
+/* ---- C: Home, with a door for each part ---- */
+.shape-c #tabs { padding: var(--sp-4) var(--sp-8) var(--sp-2); }
+.shape-c #tablist, .shape-c #tabpill, .shape-c #tabs > .bd { display: none; }
+.shape-c.home #back, .shape-c .crumb-t { display: none; }
+#back { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: calc(var(--sz-pane-row) * var(--ts)); padding: 0 var(--sp-4) 0 var(--sp-3); border: 0; border-radius: var(--r-pill); background: var(--card); box-shadow: inset 0 0 0 var(--hair) var(--edge); color: var(--ink); font: inherit; font-size: var(--fs-s); font-weight: var(--fw-strong); cursor: pointer; }
+#back:hover { background: var(--c-pill-hover); }
+.shape-c #tabs .state { margin-left: auto; order: 1; }
+.shape-c #tabs .find { width: var(--sz-find-box); border-radius: var(--r-pill); order: 2; margin-left: var(--sp-4); }
+.doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.row.door { flex-wrap: nowrap; min-height: calc(var(--sz-door) * var(--ts)); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-card); background: var(--card); box-shadow: inset 0 0 0 var(--hair) var(--edge); cursor: pointer; }
+.row.door::before { display: none; }
+.row.door:hover { background: var(--raised); }
+.row.door > .sg { color: var(--ink-mid); }
+.row.door .title { font-size: var(--fs-l); line-height: var(--lh-l); }
+.row.door .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg.big { width: calc(var(--sz-sign-big) * var(--ts)); height: calc(var(--sz-sign-big) * var(--ts)); }
+.row.door:last-child { grid-column: 1 / -1; min-height: 0; }
+@media (max-width: 640px) { .doors { grid-template-columns: minmax(0, 1fr); } .shape-c #tabs .find input, .shape-c #tabs .find .fk { display: none; } .shape-c #tabs .find { width: auto; padding: 0 var(--sp-3); } }
+#tabpill .name { display: inline-flex; align-items: center; gap: var(--sp-2); }
+
+/* ---- First start: one question in the middle, nothing boxed (it was small words over a big empty card) ---- */
+.su-top { display: grid; grid-template-columns: 1fr auto 1fr; }
+.su-dots { grid-column: 2; }
+.su-count { justify-self: end; }
+.su h1 { font-size: var(--fs-hero); text-align: center; margin-top: var(--sp-8); text-wrap: balance; }
+.su-sub { text-align: center; margin-bottom: var(--sp-8); }
+.stage:has(> .su-hero, > .su-pad, > .su-set) { background: none; box-shadow: none; border-radius: 0; }
+.su-hero { margin-top: auto; }
+.su-foot { width: min(100%, var(--sz-dialog)); margin: auto auto var(--sp-6); }
+.su-pad { max-width: var(--list-column); margin: 0 auto; padding: var(--sp-4) var(--sp-1); display: flex; flex-direction: column; justify-content: safe center; }
+.su-pad .card { background: var(--card); }
+.su-note { text-align: center; }
+.su-set { height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: var(--sp-16); }
+.su-set > .su-kit { flex: none; margin: 0; width: var(--sz-kit-set); }
+.su-set > .su-five { flex: 0 1 var(--sz-dialog); height: auto; max-height: 100%; padding: 0; }
+.su-set .who { width: auto; }
+.su-set:not(:has(> .su-kit)) > .su-five { flex-basis: var(--list-column); }
+.stage:has(> .pair) { background: none; box-shadow: none; }
+.pair { inset: 0; margin: auto; max-width: var(--frame-max); max-height: calc(var(--sz-stage-min) + var(--sz-stage-min)); }
+@media (max-height: 599px) { .su h1 { font-size: var(--fs-xl); margin-top: var(--sp-2); } .su-sub { margin-bottom: var(--sp-3); } }
+@media (max-width: 640px) { .su h1 { font-size: var(--fs-xl); } }
+@media (max-height: 599px) { body.setup #content { padding-top: var(--sp-3); padding-bottom: var(--sp-3); } .su-hero { margin-top: 0; } .su-foot { margin-bottom: 0; padding-top: var(--sp-2); } .su-hero .su-kit { margin-top: 0; } .su-sub { margin-bottom: var(--sp-2); } }
+.su-pad .card:empty { display: none; }
+.stage:has(> .pair) { overflow: visible; }
+@media (max-height: 599px) { .su h1 { margin-top: var(--sp-1); } .stage:has(> .su-hero) { overflow-y: auto; } }
+
+/* ---- Round two: the fresh-eyes audit ---- */
+.shape-a.setup #content { border-radius: 0; box-shadow: none; }
+.su-wait { position: static; transform: none; align-self: center; flex: none; margin: 0 0 var(--sp-4); white-space: normal; text-align: center; }
+.su h1 { font-size: min(var(--fs-hero), var(--sz-head-cap)); }
+.su h1 .bd, .su h1 .kc { vertical-align: middle; }
+/* The last step: badges in one column, words in another. */
+.su-set > .su-five { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: safe center; column-gap: var(--sp-5); }
+.su-set > .su-five .line { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
+.su-set .who { justify-content: flex-end; }
+.big .su-set > .su-five .line { min-height: 0; padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+
+/* Windows' contrast themes: the system's own colours carry the ring, what is picked and the edges. */
+@media (forced-colors: active) {
+  .row:focus-visible, .line:focus-visible, body.pad .row:focus, body.pad .line:focus, .row.pick.on, .choice.on, .find:focus-within { outline: var(--st-focus) solid Highlight; outline-offset: calc(-1 * var(--st-focus)); }
+  .card, .switch, .track, .seg, .find, .choice, .kcard, #preview .pv-card > .pv-st { border: var(--hair) solid CanvasText; }
+  #panelist .glide, .seg:not(.step) .opt.on::before, .switch.on, .fill, .knob, .su-dots .now, #tablist .ind { forced-color-adjust: none; background: Highlight; }
+  .switch.on::after { background: HighlightText; }
+  #panelist button.on, .seg:not(.step) .opt.on { forced-color-adjust: none; color: HighlightText; background: none; }
+  .opt.dot, .opt.theme, .su-kit, .pv-st, .kmap { forced-color-adjust: none; }
+  .opt.dot.on, .opt.theme.on { outline: var(--st-focus) solid Highlight; outline-offset: var(--st-focus); }
+}
+
+/* ---- W38 ---- */
+/* One line that says what the page is for. It goes first when the window is short. */
+.pa { margin: calc(-1 * var(--sp-4)) auto var(--sp-5); padding-left: var(--sp-5); color: var(--ink-soft); font-size: var(--fs-s); line-height: var(--lh-s); }
+@media (max-height: 560px) { .pa { display: none; } }
+/* The side list in three quiet groups: what it does, how it feels, the controller. */
+.shape-a #panelist button:nth-of-type(5), .shape-a #panelist button:nth-of-type(7) { margin-top: var(--sp-3); }
+/* Where Inlay has a slider when it's new. */
+.track .was { position: absolute; top: 50%; width: var(--sp-w2); height: var(--sp-3); margin: calc(var(--sp-3) / -2) 0 0 calc(var(--sp-w2) / -2); border-radius: var(--r-pill); background: var(--ink-faint); }
+/* The map at rest says what it does; the pressed button's bubble takes the same place. */
+.kidle { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: var(--fs-s); line-height: var(--lh-l); color: var(--ink-soft); white-space: nowrap; }
+.kbub:not([hidden]) ~ .kidle { visibility: hidden; }
+.row .title > .chip { margin-left: var(--sp-2); vertical-align: middle; }
+.page > .sec ~ .sec:not(:has(> h2)) { margin-top: var(--sp-5); }
+/* A note with Undo sits in the hint bar's empty half, never over a row. */
+body.two.shape-a #toast { left: calc(var(--sz-pane) * min(var(--ts), 1.4) + var(--sp-5)); right: auto; bottom: var(--sp-1); transform: none; background: none; box-shadow: none; }
+body:not(.pad) #toast .tk > :first-child { display: none; }
+/* A short window: the side list's rows give way evenly, so On / off never falls off the bottom (it did at 560 × 440). */
+#pane, #panelist { min-height: 0; }
+#panelist button, .rail #panelist button { min-height: 0; flex: 0 1 calc(var(--sz-pane-row) * min(var(--ts), 1.4)); }
+#pane .find, #pane .state { flex: none; }
+@media (max-height: 560px) { #pane { padding-top: var(--sp-2); padding-bottom: var(--sp-2); gap: var(--sp-2); } #pane .state::before { top: calc(-1 * var(--sp-1)); } #pane .state { padding-top: var(--sp-1); padding-bottom: var(--sp-1); } .shape-a #panelist button:nth-of-type(5), .shape-a #panelist button:nth-of-type(7) { margin-top: var(--sp-1); } }
+
+/* W39: Help. Every button on one picture across the page; the lists under it in two columns where they fit. */
+#content > .wrap.guide > #preview { display: none; }
+body.two.shape-a #content > .wrap.guide:has(> #preview) { grid-template-columns: minmax(0, 1fr); }
+body.two .wrap.guide > .page { max-width: none; }
+body.two .cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-8); align-items: start; }
+.cols > div { min-width: 0; }
+.glance .klbl .ws { max-width: none; }
+.glance .kcard > .row { margin-bottom: calc(-1 * var(--sp-3)); }
+.glance .kcard:has(.klbl) > .row { margin-bottom: calc(-1 * var(--sp-6)); }
+body.two .glance { margin-bottom: var(--sp-8); }
+body.two .cols .sec { margin: 0 0 var(--sp-8); }
+body.two .cols .sec > h2 { margin-top: 0; min-height: calc(var(--badge-hold-capsule) * 1); display: flex; align-items: center; }
+.glance .row, .glance .row:hover { justify-content: center; background: none; box-shadow: none; padding-inline: 0; }
+.glance .row::before, .glance .row::after { display: none; }
+.glance .seg { flex: 0 1 auto; flex-wrap: wrap; justify-content: center; margin: 0; min-width: 0; max-width: 100%; border-radius: var(--r-segment-track); }

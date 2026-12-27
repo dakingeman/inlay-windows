@@ -1,0 +1,40 @@
+name: Something isn't working
+description: Tell me what went wrong. The more you can say, the easier it is to fix.
+labels: [bug]
+body:
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: For example Windows 11 24H2. Press the Windows key, type "winver" and press Enter to see it.
+    validations:
+      required: true
+  - type: input
+    id: controller
+    attributes:
+      label: Your controller, and how it's connected
+      description: For example Xbox Wireless Controller over Bluetooth, or Flydigi Vader 5 Pro with its USB dongle.
+    validations:
+      required: true
+  - type: checkboxes
+    id: others
+    attributes:
+      label: Other controller software running
+      options:
+        - label: Steam
+        - label: JoyXoff
+        - label: Xbox Game Bar
+        - label: DS4Windows
+        - label: Something else (say what below)
+  - type: input
+    id: version
+    attributes:
+      label: Inlay version
+      description: The number in the name of the setup file you downloaded.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you press, what did you expect, what happened instead? A screenshot helps.
+    validations:
+      required: true

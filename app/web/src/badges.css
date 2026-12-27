@@ -1,0 +1,69 @@
+/* The one badge system (W17 §1). Plate #0A0A0D at 95 %, fully rounded; 1 px 30 % white edge drawn inside;
+   face letters bold 52 % of the height; LB RB LT RT bold 42 %, side padding 36 %; glyphs 70 %, one 1.5 stroke. */
+.bd {
+  --h: var(--badge-row);
+  display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
+  height: var(--h); min-width: var(--h); border-radius: calc(var(--h) / 2); line-height: 1;
+  background: var(--badge-plate); box-shadow: inset 0 0 0 var(--hair, var(--st-hairline)) var(--badge-edge);
+  font-family: inherit; font-weight: var(--fw-badge); font-size: calc(var(--h) * var(--badge-letter-one)); color: var(--badge-ink);
+}
+/* W31 #4: 20 in text, 24 in rows, 28 the tab bar, 32 titles; a letter 0.55 × the badge, never under 10 px. */
+.bd.s20 { --h: var(--badge-inline); }
+.bd.s24 { --h: var(--badge-row); }
+.bd.s28 { --h: var(--badge-tab-bar); }
+.bd.s32 { --h: var(--badge-title); }
+/* Two letters (LB RB LT RT): a capsule 1.5 × as wide, letters 0.5 × the height. */
+.bd.sh { min-width: calc(var(--h) * var(--badge-capsule-width)); padding: 0 calc(var(--h) * 0.25); font-size: calc(var(--h) * var(--badge-letter-two)); letter-spacing: 0.02em; }
+.bd svg { width: calc(var(--h) * 0.64); height: calc(var(--h) * 0.64); overflow: visible; flex: none; }
+/* W24: each glyph or label moved onto the centre by its measured nudge (badge-styles.ts NUDGE), × the height. */
+.bd > :not(.tail) { transform: translate(calc(var(--h) * var(--nx, 0)), calc(var(--h) * var(--ny, 0))); }
+/* Letters: the line box trimmed to the capitals (cap height to baseline), so flex centring centres the ink itself.
+   The font's own ascent and descent, rounded to whole pixels by the browser, left them 1–2 px high (measured on the
+   screen by badge-centre.ps1, 6 Dec 2026), so letters only take the sideways nudge. */
+.bd > span:not(.tail) { text-box: trim-both cap alphabetic; transform: translateX(calc(var(--h) * var(--nx, 0))); }
+/* LB RB LT RT still sat 1 device px high at 20 px and up (measured): moved down 1.25 % of the height (2.5 % overshot). */
+.bd.sh > span:not(.tail) { transform: translate(calc(var(--h) * var(--nx, 0)), calc(var(--h) * var(--badge-shoulder-drop))); }
+.hold .bd.keep { box-shadow: inset 0 0 0 var(--hair, var(--st-hairline)) var(--badge-edge); }
+.bd .tail { font-size: calc(var(--h) * 0.5); color: var(--badge-tail-ink); margin-left: var(--badge-tail-gap); font-weight: var(--fw-badge); }
+/* Sticks: the ring's own margin inside its box (0.1 × h) plus 0.18 on the left; the right end matches it (ink to edge). */
+.bd.stick { padding: 0 calc(var(--h) * 0.27) 0 calc(var(--h) * 0.19); gap: var(--badge-inner-gap); }
+/* Moving a stick: its arrows reach further out than the press sign's ring, so it takes less of the padding. */
+.bd svg.mv { height: calc(var(--h) * 0.88); margin-left: calc(var(--h) * 0.07); }
+.bd svg.mv.wide { margin-left: 0; margin-right: calc(var(--h) * 0.03); }
+
+/* + between two badges = together; a quiet / between alternatives = or */
+.grp { display: inline-flex; align-items: center; }
+.plus { color: var(--badge-join-ink); font-size: var(--badge-join-size); font-weight: var(--fw-regular); margin: 0 var(--badge-join-gap); }
+.or { color: var(--badge-or-ink); font-size: var(--badge-join-size); margin: 0 var(--badge-or-gap); }
+
+/* HOLD capsule (W31 #4): one size, 24 tall on a 15 % tint of your colour ("this is yours", never a ring); the word
+   10 / 700 in your colour; the badges inside at 20, without their edge. */
+.hold {
+  --in: var(--badge-inline); --pad: var(--badge-hold-pad);
+  display: inline-flex; align-items: center; gap: var(--badge-hold-gap); flex: none; box-sizing: border-box;
+  height: var(--badge-hold-capsule); padding: 0 0 0 var(--pad); border-radius: var(--r-pill);
+  background: var(--c-accent-yours);
+}
+/* Both ends equally empty: the last badge's own side air (it has no edge in here) plus this margin = --pad on the left.
+   Side air: LB RB LT RT 0.25 × h (their padding), sticks 0.28, round icons 0.25 (the 64 % glyph box plus the icon's own margin; 0.18
+   left View + Menu 2 px left of centre). Measured: badge-centre.ps1 -Sheet Holdsheet. */
+.hold > .bd:last-child { margin-right: calc(var(--pad) - var(--in) * 0.25); }
+/* Inside a capsule LB RB LT RT drop their 1.5 × width (no plate to fill), so their side air is just their padding. */
+.hold .bd.sh { min-width: 0; }
+.hold > .bd.sh:last-child { margin-right: calc(var(--pad) - var(--in) * 0.25); }
+.hold > .bd.stick:last-child { margin-right: calc(var(--pad) - var(--in) * 0.28); }
+.hold .w { font-size: calc(var(--hold-word) * var(--ts, 1)); letter-spacing: 0.04em; margin-right: var(--badge-hold-word-gap); font-weight: var(--fw-badge); color: var(--accent); text-box: trim-both cap alphabetic; }
+.hold .bd { box-shadow: none; background: transparent; }
+.hold .plus { margin: 0; }
+
+/* Keyboard keys (mouse-and-keyboard hint bar): keycap, radius 5, plate + edge + a 2 px inner bottom shade. */
+.kc {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; flex: none;
+  height: var(--keycap-height); min-width: var(--keycap-height); padding: 0 var(--badge-keycap-pad-x); border-radius: var(--badge-keycap-radius);
+  background: var(--badge-plate); box-shadow: inset 0 0 0 var(--hair, var(--st-hairline)) var(--badge-edge), inset 0 var(--badge-keycap-shade-depth) 0 var(--badge-keycap-shade);
+  font-size: var(--fs-xs); font-weight: var(--fw-strong); color: var(--badge-ink);
+}
+.kc + .kc { margin-left: var(--badge-keycap-gap); }
+/* The stick's L / R: readable on its own (it was 40 %, grey and tiny on 4K, Emre 4 Dec). */
+.bd.stick .tail { font-size: calc(var(--h) * 0.5); color: var(--badge-ink); margin-left: var(--badge-stick-tail-gap); }
+.bd.stick .tail { text-box: trim-both cap alphabetic; }

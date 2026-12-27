@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Dev only (never built into the app): every Settings preview side by side, for design review. npm run dev, open /gallery.html -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Inlay previews</title>
+  <link rel="stylesheet" href="./src/tokens.css">
+  <link rel="stylesheet" href="./src/settings.css">
+  <link rel="stylesheet" href="./src/preview.css">
+  <style>
+    body { overflow: auto; padding: 24px; }
+    #g { display: grid; grid-template-columns: repeat(4, 480px); gap: 28px 24px; }
+    #g h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink-mid); }
+  </style>
+</head>
+<body><div id="g"></div><script type="module" src="./src/gallery.ts"></script></body>
+</html>

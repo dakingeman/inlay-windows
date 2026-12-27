@@ -1,0 +1,21 @@
+{
+  "productName": "Inlay for Windows",
+  "mainBinaryName": "inlay",
+  "identifier": "io.github.dakingeman.inlay.windows",
+  "build": { "frontendDist": "web/dist" },
+  "app": { "withGlobalTauri": true, "windows": [], "security": { "csp": null } },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "dakingeman",
+    "homepage": "https://github.com/dakingeman/inlay-windows",
+    "copyright": "© 2026 dakingeman. Free software, GPL-3.0",
+    "shortDescription": "Use Windows with your controller",
+    "icon": ["icons/icon.ico"],
+    "resources": { "../LICENSE": "LICENSE.txt", "../CREDITS.md": "CREDITS.md", "../licenses": "licenses" },
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico", "uninstallerIcon": "icons/icon.ico", "sidebarImage": "installer/side.bmp", "installerHooks": "installer/hooks.nsh",
+        "languages": ["English"], "customLanguageFiles": { "English": "installer/English.nsh" } }
+    }
+  }
+}

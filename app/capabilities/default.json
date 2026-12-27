@@ -1,0 +1,6 @@
+{
+  "identifier": "keyboard",
+  "description": "The keyboard and Settings pages may listen for Inlay's events and call Inlay's own commands; nothing else.",
+  "windows": ["keys", "settings"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

@@ -1,0 +1,2 @@
+# The device kit is a byte-for-byte copy of Android's (app/web/scripts/kit.mjs checks it): never convert line endings.
+app/web/public/kit/*.js -text

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Inlay Settings</title>
+  <link rel="stylesheet" href="./src/tokens.css">
+  <link rel="stylesheet" href="./src/settings.css">
+  <link rel="stylesheet" href="./src/preview.css">
+</head>
+<body>
+  <nav id="tabs" aria-label="Settings sections">
+    <span class="bd sh" aria-hidden="true" data-bd="LB">LB</span>
+    <button id="tabpill" type="button" tabindex="-1" aria-haspopup="true"></button>
+    <div id="tablist" role="tablist"></div>
+    <span class="bd sh" aria-hidden="true" data-bd="RB">RB</span>
+  </nav>
+  <main id="content" tabindex="-1"></main>
+  <footer id="hints" aria-hidden="true"></footer>
+  <!-- Inlay's device kit, copied from Android Inlay (public/kit/README.md): plain scripts, loaded before the page. -->
+  <script src="./kit/tokens.js"></script>
+  <script src="./kit/controller.prem.js"></script>
+  <script src="./kit/controller.merged.js"></script>
+  <script src="./kit/premium.js"></script>
+  <script src="./kit/kit.js"></script>
+  <script src="./kit/guide.js"></script>
+  <script src="./kit/handhelds2.js"></script>
+  <script type="module" src="./src/settings.ts"></script>
+</body>
+</html>

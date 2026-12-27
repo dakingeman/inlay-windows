@@ -1,0 +1,610 @@
+/* The hidden attribute always hides: a class with display: flex beat it twice (the hint bar, the map's empty bubble
+   under the list, found by the W32 capture). */
+[hidden] { display: none !important; }
+/* Inlay Settings (W15, polished in W17 §2, every size in W18): Android's Settings style. Cards 22 radius, rows ≥ 64,
+   one 2 px focus ring, one-line hints, a 720 column, soft fade at the scroll edges. Badges: badges.css. */
+@font-face { font-family: "Atkinson Next"; src: url("/atkinson_next.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+
+:root {
+  --bg: var(--c-bg); --card: var(--c-card); --raised: var(--c-raised); --edge: var(--c-card-edge); --divider: var(--c-row-divider); /* stronger for readability (Emre, 4 Dec) */
+  --accent: var(--c-accent-default); --ink: var(--c-ink); --ink-dark: var(--c-on-accent); --ink-soft: var(--c-ink-soft); --ink-mid: var(--c-ink-mid); --ink-faint: var(--c-ink-faint);
+  /* W17 §4: one set of motion for everything, timed in ms (W18 §6). */
+  --dec: cubic-bezier(0.05, 0.7, 0.1, 1);  /* decelerate: entries and exits alike, nothing lingers */
+  --std: cubic-bezier(0.2, 0, 0, 1);       /* standard: things that travel */
+  --ease: var(--dec);
+  --t-fade-old: var(--t-focus-leave); --t-in: var(--t-focus-in); --t-state: var(--t-move); --t-travel: var(--t-panel); /* --t-press, --t-out, --t-spring: tokens.css */
+  /* W19 C1 token `wait` (tokens.css --t-wait): Inlay's tile breathes 0.55 ↔ 1 while it waits. No spinners anywhere. */
+  /* W18 §3: Windows' Text size (1–2.25), set by the page. Text, badges and row heights follow it; spacing doesn't. */
+  --ts: 1;
+  /* W18 §5: one device pixel, so edges stay sharp at 125 % and 150 % (set by the page from devicePixelRatio). */
+  --hair: var(--st-hairline);
+  --side: var(--page-margin-narrow);
+}
+
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+body { font-family: "Atkinson Next", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; font-size: var(--fs-body); display: flex; flex-direction: column; user-select: none; cursor: default; }
+
+/* Tabs: a pill bar between the LB and RB badges, top 22. */
+#tabs { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); padding: var(--sp-6) var(--side) var(--sp-2); position: relative; }
+#tablist { flex: none; position: relative; display: flex; gap: var(--sp-w2); padding: var(--sp-1); border-radius: var(--r-pill); background: var(--card); box-shadow: inset 0 0 0 var(--hair) var(--edge); }
+#tablist button, #tablist .ind span {
+  font: inherit; font-size: var(--fs-body); color: var(--ink-mid); background: none; border: 0; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pill); cursor: pointer; white-space: nowrap;
+  position: relative; z-index: 1; display: inline-flex; flex-direction: column; align-items: center;
+  transition: background var(--t-state) var(--dec);
+}
+#tablist button:hover { background: var(--c-hover); }
+/* Every tab keeps the width of its bold self, so lighting one never nudges the bar (Emre, 4 Dec: a jiggle on quick LB / RB). */
+#tablist button::after, #tablist .ind span::after { content: attr(data-name); font-weight: var(--fw-strong); height: 0; overflow: hidden; visibility: hidden; }
+/* The fill slides from tab to tab over 200 ms, decelerate (W32 #3). It carries its own dark, bold copy of the labels,
+   clipped to the pill's shape (slideFill), so every label is drawn in every frame: light on the bar, dark on the pill,
+   never an empty pill or a dark word on the dark bar. */
+#tablist .ind { position: absolute; z-index: 2; inset: 0; font-style: normal; padding: inherit; display: flex; gap: inherit; border-radius: inherit; background: var(--accent); pointer-events: none; transition: clip-path var(--t-move) var(--dec); }
+#tablist .ind span { color: var(--ink-dark); font-weight: var(--fw-strong); }
+#tablist .ind.still { transition: none; }
+#tabs.folded #tablist .ind { display: none; }
+#tabs.folded #tablist button.on { background: var(--accent); color: var(--ink-dark); font-weight: var(--fw-strong); }
+
+/* The page: from 84, a 720 column, soft fade 18 top and 28 bottom where there is more. */
+#content { flex: 1; overflow-y: auto; scrollbar-gutter: stable both-edges; /* the column never shifts when a tab is long enough to scroll */ background: var(--bg); /* opaque, so its scrolling layer keeps ClearType text */ padding: var(--sp-1) var(--side) var(--sp-8); outline: none; scrollbar-width: thin; scrollbar-color: var(--c-scroll-thumb) transparent; }
+/* Soft fade at the scroll edges, painted over the page rather than masking it: a mask turns the page into a layer and
+   Windows' sharp ClearType text into soft grey smoothing (blurry on 4K, Emre 4 Dec). */
+/* W31 #18: a focused row stops 32 clear of the tab bar and the hint bar, past their fades, so its ring shows whole. */
+#content { scroll-padding: var(--sp-8) 0 var(--sp-12); } /* bottom: past the 32 fade with room for the ring */
+#content::before, #content::after { content: ""; display: block; position: sticky; z-index: 2; pointer-events: none; opacity: 0; transition: opacity var(--t-in) var(--dec); }
+#content::before { top: calc(-1 * var(--sp-1)); height: var(--sp-4); margin-bottom: calc(-1 * var(--sp-4)); background: linear-gradient(var(--bg), transparent); }
+#content::after { bottom: calc(-1 * var(--sp-8)); height: var(--sp-8); margin-top: calc(-1 * var(--sp-8)); background: linear-gradient(transparent, var(--bg)); }
+#content.more-up::before, #content.more-down::after { opacity: 1; }
+#content > * { max-width: var(--list-column); margin-left: auto; margin-right: auto; }
+
+/* Section names in sentence case, never small all-caps labels (a known giveaway of AI-made screens; Emre, 4 Dec).
+   Closer to their own card (10) than to the card above (28). */
+h2 { font-size: var(--fs-body); font-weight: var(--fw-strong); color: var(--ink-mid); margin: var(--sp-8) auto var(--sp-3); padding-left: var(--sp-5); }
+.card { background: var(--card); border-radius: var(--r-card); box-shadow: inset 0 0 0 var(--hair) var(--edge); padding: var(--sp-1); }
+
+.row {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-4); row-gap: var(--sp-3); min-height: calc(var(--row-min) + var(--sp-5) * (var(--ts) - 1)); padding: var(--sp-3) var(--sp-4); box-sizing: border-box;
+  border-radius: var(--r-row); outline: none; position: relative; transition: background var(--t-out) var(--dec);
+}
+.row + .row::before, .line + .line::before { content: ""; position: absolute; left: var(--sp-4); right: var(--sp-4); top: 0; height: var(--hair); background: var(--divider); }
+.row[tabindex]:hover { background: var(--c-row-hover); }
+/* One focus ring for keyboard and controller alike (a mouse click shows none): #1C1C21 + 2 px inside, dividers by it hidden. */
+.row:focus-visible, body.pad .row:focus, .line:focus-visible, body.pad .line:focus { box-shadow: inset 0 0 0 var(--st-focus) var(--accent); background: var(--raised); transition: none; }
+.row:focus-visible::before, body.pad .row:focus::before, .row:focus-visible + .row::before, body.pad .row:focus + .row::before, .line:focus-visible::before, body.pad .line:focus::before, .line:focus-visible + .line::before, body.pad .line:focus + .line::before { opacity: 0; }
+/* W18 §2: the words keep their natural width; the control drops under them only when both don't fit. Names end in an
+   ellipsis. A hint takes a second line only when even the whole row is too narrow (225 % text): cutting words hides them. */
+.words { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-m); font-weight: var(--fw-strong); }
+.hint { font-size: var(--fs-s); line-height: 1.4; color: var(--ink-soft); margin-top: var(--sp-w2); }
+.hint .bd, .hint .hold { vertical-align: middle; margin: calc(-1 * var(--sp-w2)) var(--sp-w1) 0; }
+/* Rule: a badge in a line of text never touches the line above or below. The capsule is 4 px taller than its badges
+   in a hint, and the hint's line grows so 2 px stay clear round it (Emre, 4 Dec: HOLD touched "On straight away"). */
+.hint .hold { height: calc(var(--in) + var(--sp-1)); }
+.hint:has(.hold), .hint:has(.bd) { line-height: max(1.4em, calc(var(--badge-hold-capsule) + var(--sp-1))); margin-top: var(--sp-1); }
+.hint .hold { display: inline-flex; }
+.row.info .title { font-weight: var(--fw-strong); }
+
+/* Switch 46 × 26 */
+.switch { flex: none; width: var(--sz-settings-switch-w); height: var(--sz-settings-switch-h); border-radius: var(--r-settings-switch); background: var(--c-track); position: relative; cursor: pointer; transition: background var(--t-state) var(--dec); }
+.switch::after { content: ""; position: absolute; left: var(--sp-w3); top: var(--sp-w3); width: var(--sp-5); height: var(--sp-5); border-radius: 50%; background: var(--ink-soft); transition: transform var(--t-state) var(--dec), background var(--t-state) var(--dec); }
+.switch.on { background: var(--accent); }
+.switch.on::after { transform: translateX(var(--sp-5)); background: var(--ink-dark); }
+
+/* Segments: one size everywhere (W17 fix 9) */
+.seg { flex: none; display: flex; padding: var(--sp-w3); border-radius: var(--r-pill); background: var(--raised); }
+.opt { padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pill); color: var(--ink-mid); cursor: pointer; white-space: nowrap; font-size: var(--fs-s); transition: background var(--t-state) var(--dec), color var(--t-state) var(--dec); }
+.opt:hover { background: var(--c-hover); }
+.opt.on { background: var(--accent); color: var(--ink-dark); font-weight: var(--fw-strong); }
+/* W19 A4: the colour picker under the row's words, full width: two even lines of eight, or four of four when eight
+   don't fit (settings.ts measures). Dots 30 (S, M) or 34 (L, XL), with Text size up to 1.5×; gaps 12 / 14 / 16. */
+.hint b { color: var(--ink); font-weight: var(--fw-strong); }
+.dots { --dot: calc(var(--sz-colour-dot) * min(var(--ts), 1.5)); --gap: var(--sp-4); flex: 1 0 100%; display: grid; grid-template-columns: repeat(8, var(--dot)); gap: var(--gap); padding: var(--sp-2); margin: 0 calc(-1 * var(--sp-2)); overflow: hidden; }
+.dots.four { grid-template-columns: repeat(4, var(--dot)); }
+@media (max-width: 640px) { .dots { --gap: var(--sp-3); } }
+@media (min-width: 1280px) { .dots { --dot: calc(var(--sz-colour-dot-wide) * min(var(--ts), 1.5)); --gap: var(--sp-4); } }
+.opt.dot, .opt.dot:hover, .opt.dot.on { width: var(--dot); height: var(--dot); padding: 0; background: var(--c); box-sizing: border-box; }
+.opt.dot:hover { box-shadow: 0 0 0 var(--st-focus) var(--c-dot-hover-ring); }
+/* Picked: 3 px of the card's own colour, then 2 px white (the row's colour while it has the focus). */
+.opt.dot.on { box-shadow: 0 0 0 var(--st-ring-gap) var(--card), 0 0 0 var(--st-ring-outer) var(--c-focus-ring-on-colour-dot); }
+.row:focus-visible .opt.dot.on, body.pad .row:focus .opt.dot.on { box-shadow: 0 0 0 var(--st-ring-gap) var(--raised), 0 0 0 var(--st-ring-outer) var(--c-focus-ring-on-colour-dot); }
+.seg.step { align-items: center; }
+.seg.step .cur { min-width: calc(var(--sz-step-value) * var(--ts)); text-align: center; font-weight: var(--fw-strong); font-size: var(--fs-s); color: var(--ink); }
+.opt.arrow { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-m); }
+.opt.arrow.end { opacity: 0.3; pointer-events: none; }
+.sub { display: flex; }
+.sub .row { min-height: 0; padding: var(--sp-1); margin-top: var(--sp-4); }
+
+/* Slider 200 × 6, thumb 20 white with a 3 px ring in the background colour. No numbers. */
+.track { flex: none; width: var(--sz-slider); height: var(--sz-slider-h); border-radius: var(--r-bar); background: var(--c-track); position: relative; cursor: pointer; margin: var(--sp-3) var(--sp-3); }
+.track::before { content: ""; position: absolute; inset: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3)); } /* a bigger target for the mouse */
+.fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--r-bar); background: var(--accent); }
+.knob { position: absolute; top: 50%; width: var(--sp-5); height: var(--sp-5); margin: calc(var(--sp-5) / -2) 0 0 calc(var(--sp-5) / -2); border-radius: 50%; background: var(--c-text); box-shadow: 0 0 0 var(--st-ring-gap) var(--bg); }
+
+/* What the buttons do (read from the one map): badges right-aligned in one column per page, the label close by. */
+.line { outline: none; border-radius: var(--r-row); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-4); row-gap: var(--sp-1); min-height: calc(var(--row-min) + var(--sp-5) * (var(--ts) - 1)); padding: var(--sp-2) var(--sp-4); box-sizing: border-box; position: relative; }
+.who { flex: none; max-width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-w3); }
+.job { font-size: var(--fs-m); font-weight: var(--fw-strong); }
+
+/* W18 §2: three widths (the window's, in effective px) and short windows. */
+@media (max-width: 640px) { :root { --side: var(--sp-4); } }
+/* W19 A2: L and XL, the column and its live preview side by side, the pair centred (XL is L with html.xl zoom 1.25).
+   W33 follow-up: two columns (body.two, settings.ts frame) only where the frame fits at the text size: 1280 × text. */
+body.two {
+  /* W31 #7 (W31-1A): one frame for every view, tabs, button page, picker and sheets alike: the list column 664, a 48
+     gap, the side column up to 784, centred as a whole, so the list never jumps when the tab changes. */
+  #content > .wrap { max-width: none; display: grid; grid-template-columns: var(--list-column) minmax(0, var(--side-column-max)); column-gap: var(--column-gap); justify-content: start; align-items: start;
+    margin-left: round(down, max(var(--sp-6), (100% - var(--list-column) - var(--column-gap) - var(--side-column-max)) / 2), var(--sp-1)); margin-right: 0; }
+  /* W33 follow-up: one side-card width per window size on every tab (settings.ts sideCard), its content centred. */
+  #content > .wrap > #preview { width: var(--side-card); max-width: none; }
+}
+html.xl { zoom: 1.25; }
+@media (max-height: 599px) {
+  #tabs { padding-top: var(--sp-3); }
+  h2 { margin-top: var(--sp-4); }
+  #hints { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+  .su-sub { margin-bottom: var(--sp-4); }
+  .su-pad { padding: var(--sp-3) var(--sp-4); }
+  .su-pad .row { min-height: calc(var(--sz-row-short) + var(--sp-4) * (var(--ts) - 1)); padding-top: var(--sp-3); padding-bottom: var(--sp-3); } /* 8 left the words under the 8 px rule at text 150 % (W34 pack) */
+  .su-note { margin-top: var(--sp-3); }
+}
+
+/* Tabs that don't fit fold into one pill: this tab, a dot per tab, a chevron; a click opens the list (LB / RB still step). */
+#tabpill { display: none; font: inherit; font-size: var(--fs-body); color: var(--ink); align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--card); box-shadow: inset 0 0 0 var(--hair) var(--edge); cursor: pointer; flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: nowrap; }
+#tabpill:hover { background: var(--c-pill-hover); }
+#tabpill .name { font-weight: var(--fw-strong); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Rule: the pill is always one line. Short of room the dots go first, then the name ends in "…" (W19, Emre: "Sound &
+   haptics" stacked on three lines at 225 % in a small window). */
+#tabpill .dots, #tabpill .chev { flex: none; }
+#tabs.tight #tabpill .dots { display: none; }
+#tabpill .dots { display: flex; gap: var(--sp-1); }
+#tabpill .dots i { width: var(--sz-page-dot); height: var(--sz-page-dot); border-radius: 50%; background: var(--c-dot-off); }
+#tabpill .dots i.on { background: var(--accent); }
+#tabpill .chev { font-size: var(--fs-small); color: var(--ink-soft); }
+#tabs.folded #tabpill { display: inline-flex; }
+#tabs.folded #tablist { display: none; position: absolute; z-index: 5; top: calc(100% - var(--sp-1)); left: 50%; transform: translateX(-50%); flex-direction: column; align-items: stretch; border-radius: var(--r-row); padding: var(--sp-2); box-shadow: inset 0 0 0 var(--hair) var(--edge), var(--shadow-menu); animation: list-in var(--t-in) var(--dec); }
+#tabs.folded.open #tablist { display: flex; }
+#tabs.folded #tablist button { text-align: left; border-radius: var(--r-tile); }
+@keyframes list-in { from { opacity: 0; transform: translate(-50%, calc(-1 * var(--sp-2))); } }
+
+/* Hint bar: 56 tall, text 14, badge to its words 8. */
+#hints { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-6); min-height: var(--hint-bar); box-sizing: border-box; padding: 0 max(var(--side), var(--sp-8) - var(--sp-3) * (var(--ts) - 1)); white-space: nowrap; overflow: hidden; border-top: var(--hair) solid var(--divider); color: var(--ink-mid); font-size: var(--fs-s); }
+#hints .plus { margin: 0; color: var(--ink-soft); }
+/* W31 #25: a short window keeps its chrome under 30 % of the height. */
+@media (max-height: 559px) { #hints { min-height: calc(var(--hint-bar-short) * var(--ts)); } #hints > span:not([data-keep]) { display: none; } }
+#hints > span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+#hints > span > .bd + .bd { margin-left: calc(-1 * var(--sp-1)); } /* badge to badge 3 px */
+
+/* Actions (run part of the setup) */
+.row.action { cursor: pointer; flex-wrap: nowrap; } /* the chevron stays at the end; the hint wraps instead */
+.chev { flex: none; font-size: var(--fs-lead); color: var(--ink-soft); }
+.row .chev { display: inline-block; width: 1em; height: 1em; line-height: 1em; text-align: center; } /* square, so the opened (turned) arrow stays inside its row */
+
+/* ---- First-run setup (W17 §3): dots + "3 of 6", title 28/600, one line 16, a stage card filling the window ---- */
+body.setup #tabs { display: none; }
+body.setup #content { display: flex; flex-direction: column; overflow: hidden; padding: var(--sp-8) var(--sp-12) var(--sp-8); }
+body.setup #content::before, body.setup #content::after { display: none; }
+body.setup #content > * { max-width: none; width: 100%; }
+body.setup #hints span[data-act] { cursor: pointer; }
+.su { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.su-top { display: flex; justify-content: space-between; align-items: center; min-height: var(--sz-step-row); }
+.su-dots { display: flex; gap: var(--sp-2); }
+.su-dots span { width: var(--sz-step-dot); height: var(--sz-step-dot); border-radius: var(--r-bar); background: var(--c-track); transition: width var(--t-state) var(--dec), background var(--t-state) var(--dec); }
+.su-dots span.done { background: var(--c-step-done); }
+.su-dots span.now { width: var(--sz-step-dot-now); background: var(--accent); }
+.su-count { font-size: var(--fs-small); color: var(--ink-soft); }
+.su h1 { font-size: var(--fs-xxl); font-weight: var(--fw-strong); line-height: 1.2; margin: var(--sp-4) 0 var(--sp-2); }
+.su-sub { font-size: var(--fs-m); color: var(--ink-soft); margin: 0 0 var(--sp-6); }
+.stage { flex: 1; min-height: var(--sz-stage-min); position: relative; background: var(--card); border-radius: var(--r-card); box-shadow: inset 0 0 0 var(--hair) var(--edge); overflow: hidden; }
+.stage:has(> .su-hero), .stage:has(> .su-five) { min-height: 0; } /* first and last step: scroll inside the space there is, never run under the hint bar */
+.stage.in { animation: stage-in var(--t-state) var(--dec); }
+@keyframes stage-in { from { opacity: 0; transform: translateX(var(--sp-6)); } }
+.su-pad { padding: var(--sp-5) var(--sp-6); height: 100%; box-sizing: border-box; overflow-y: auto; } /* a short window scrolls, never clips */
+.su-note { margin: var(--sp-4) var(--sp-1) 0; font-size: var(--fs-s); color: var(--ink-soft); }
+.soft { flex: none; color: var(--accent); font-size: var(--fs-s); }
+.soft.quiet { color: var(--ink-soft); }
+.su-wait { position: absolute; z-index: 3; top: var(--sp-4); left: 50%; transform: translateX(-50%); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pill); background: var(--raised); box-shadow: inset 0 0 0 var(--hair) var(--edge); font-size: var(--fs-s); color: var(--ink-mid); white-space: nowrap; animation: fade-in var(--t-in) var(--dec); }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* 1 · Which buttons are yours: the pressed button as a 120 px lit tile (radius 34, white edge) */
+/* The yes step: picture 12 % down, card at the bottom, in flow so a short stage scrolls instead of laying the card on
+   the drawing (560 x 440 did, W34 pack; the picture never goes under 260). */
+.stage:has(> .su-hero) { display: flex; flex-direction: column; overflow-y: auto; container-type: size; }
+.su-hero { flex: none; margin-top: 12cqh; text-align: center; }
+.su-tile { display: inline-flex; align-items: center; justify-content: center; width: var(--sz-hero-tile); height: var(--sz-hero-tile); border-radius: var(--r-hero-tile); font-size: var(--sz-hero-letter); font-weight: var(--fw-strong); }
+.su-tile.wait { background: var(--c-wait-tile); box-shadow: inset 0 0 0 var(--hair) var(--c-wait-tile-edge); }
+/* W19 C1: waits. The tile breathes; placeholders are real-size rows (64 tall, row corners) that shimmer slowly; an answer
+   that replaces something crossfades in (140 ms) in its own place. */
+/* In 12 steps a half (15 a second), not on every screen refresh: at 240 Hz one breathing dot cost 20 to 60 % of a core (27 Dec 2026). */
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.su-tile.wait, .tile-wait { animation: breathe var(--t-wait) steps(12) infinite; }
+.skel { height: calc(var(--row-min) + var(--sp-5) * (var(--ts) - 1)); border-radius: var(--r-row); padding: 0 var(--sp-4); display: flex; flex-direction: column; justify-content: center; gap: var(--sp-2); box-sizing: border-box; }
+.skel i { display: block; height: calc(var(--sp-3) * var(--ts)); width: 38%; border-radius: var(--r-skel); background: var(--raised); animation: breathe var(--t-wait) steps(12) infinite; }
+.skel i + i { width: 62%; height: calc(var(--sz-skel-short) * var(--ts)); }
+.arrive { animation: fade-in var(--t-in) var(--dec); }
+.su-tile.lit { background: var(--accent); color: var(--ink-dark); box-shadow: 0 0 0 var(--st-ring-gap) var(--card), 0 0 0 var(--st-ring-outer) var(--c-focus-ring-on-colour-dot); animation: spring var(--t-spring) linear; }
+.su-say { margin-top: var(--sp-6); font-size: var(--fs-lead); }
+.su-say b { font-weight: var(--fw-strong); }
+.su-foot { flex: none; margin: auto var(--sp-8) var(--sp-6); padding-top: var(--sp-6); }
+.row.pick { cursor: pointer; }
+.row.pick.on { box-shadow: inset 0 0 0 var(--st-focus) var(--accent); background: var(--raised); }
+.row.pick.on::before, .row.pick.on + .row::before { opacity: 0; }
+
+/* 3 · The fitting: only the lit key on the stage; progress = 8 small tiles; a quiet pill bottom-right */
+.area { position: absolute; inset: 0 0 var(--sz-fitting-strip); }
+.key { position: absolute; transform: translate(-50%, -50%); border-radius: 28%; background: var(--accent);
+  box-shadow: 0 0 0 var(--st-focus) var(--bg), 0 0 0 var(--st-key-ring) var(--c-key-ring); transition: box-shadow var(--t-in) var(--dec); }
+.key.over { box-shadow: 0 0 0 var(--st-focus) var(--bg), 0 0 0 var(--st-ring-outer) var(--c-focus-ring-on-colour-dot); } /* you're on it: the white edge thickens to 3 px */
+.key.appear { animation: spring-key var(--t-spring) linear; }
+/* The logo press: 80 % → 100 % with one small overshoot (damping about 0.6). */
+@keyframes spring { 0% { transform: scale(0.8); } 45% { transform: scale(1.035); } 70% { transform: scale(0.995); } 100% { transform: scale(1); } }
+@keyframes spring-key { 0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.4; } 45% { transform: translate(-50%, -50%) scale(1.035); opacity: 1; } 70% { transform: translate(-50%, -50%) scale(0.995); } 100% { transform: translate(-50%, -50%) scale(1); } }
+.su-progress { position: absolute; left: var(--sp-6); bottom: var(--sp-5); display: flex; align-items: center; gap: var(--sp-2); }
+.su-progress span { width: var(--sp-3); height: var(--sp-3); border-radius: var(--r-progress-tile); background: var(--c-track); transition: background var(--t-in) var(--dec); }
+.su-progress span.done { background: var(--accent); }
+.su-progress em { font-style: normal; margin-left: var(--sp-2); font-size: var(--fs-small); color: var(--ink-soft); }
+.su-pill { position: absolute; right: var(--sp-6); bottom: var(--sp-4); display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-2); border-radius: var(--r-pill); background: var(--raised); font-size: var(--fs-s); color: var(--ink-mid);
+  opacity: 0; transform: translateY(var(--sp-2)); transition: opacity var(--t-out) var(--dec), transform var(--t-out) var(--dec); pointer-events: none; }
+.su-pill.show { opacity: 1; transform: none; transition-duration: var(--t-in); }
+.su-found { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--fs-lead); color: var(--accent); animation: fade-in var(--t-in) var(--dec); }
+
+/* 4 · This one or that one: two halves, the one you're trying has the ring */
+.pair { position: absolute; inset: var(--sp-6); display: flex; gap: var(--sp-4); }
+.choice { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); border-radius: var(--r-row); box-shadow: inset 0 0 0 var(--hair) var(--edge); cursor: pointer; transition: box-shadow var(--t-state) var(--dec), background var(--t-state) var(--dec); }
+.choice b { font-size: var(--fs-choice); font-weight: var(--fw-strong); transition: color var(--t-state) var(--dec); }
+.choice span:not(.bd) { color: var(--ink-soft); font-size: var(--fs-body); }
+.choice .bd { margin-top: var(--sp-2); }
+.choice.on { background: var(--raised); box-shadow: inset 0 0 0 var(--st-focus) var(--accent); }
+.choice.on b { color: var(--accent); }
+
+/* 6 · Five buttons: rows 84 tall, the badge column right-aligned (166) */
+.su-five { padding: var(--sp-5) var(--sp-8); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; overflow-y: auto; }
+/* Rows share the stage: 84 px each when there is room, down to 40 in a short window, so all five always show. */
+.su-five .line { flex: 1 0 auto; min-height: calc(var(--sz-five-row-min) * var(--ts)); max-height: calc(var(--sz-five-row-max) + var(--sp-5) * (var(--ts) - 1)); }
+.su-five .who { width: calc(var(--sz-five-badge-column) * var(--ts)); }
+
+/* Windows' Animation effects off: fades only, no slides, no spring (W17 §4). */
+@media (prefers-reduced-motion: reduce) {
+  .stage.in { animation-name: fade-in; }
+  .su-tile.lit, .key.appear { animation: none; }
+  .su-tile.wait, .tile-wait, .skel i { animation: none; }
+  .su-pill { transform: none; }
+}
+
+/* ---- W19 B3 + C2: linking with Inlay on Android (link.ts). A sheet in place of the page; its rows are ordinary rows. ---- */
+/* Rule: a new screen's class names are checked against the rest first (grep the CSS); a reused name once made the
+   linked pill fill the whole window. Check mode reports anything that spills out of its card. */
+.crumb { font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: var(--fw-strong); color: var(--ink-soft); margin: var(--sp-4) 0 var(--sp-1) var(--sp-1); }
+.sheet h1 { font-size: var(--fs-l); line-height: var(--lh-l); font-weight: var(--fw-strong); margin: 0 0 var(--sp-1) var(--sp-1); }
+.sheet-sub { font-size: var(--fs-s); line-height: var(--lh-s); color: var(--ink-soft); margin: 0 0 var(--sp-4) var(--sp-1); }
+/* W31 #2: small windows keep the six digits in view. */
+@media (max-width: 640px) { .code .box { width: var(--ctl-code-cell-small-w); height: var(--ctl-code-cell-small-h); } }
+.sheet ~ .sec { margin-top: var(--sp-4); }
+.link-card { padding: var(--sp-6); display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); }
+.code { align-self: stretch; display: flex; justify-content: center; gap: var(--sp-2); }
+/* Up to 1.5× with Text size, and never wider than the card (225 % in a small window). */
+.box { width: min(calc(var(--sz-code-box) * min(var(--ts), 1.5)), calc((100% - var(--sz-code-gaps)) / 6)); height: calc(var(--sp-16) * min(var(--ts), 1.5)); border-radius: var(--r-tile); background: var(--raised); box-shadow: inset 0 0 0 var(--hair) var(--edge); display: grid; place-items: center;
+  font-size: calc(var(--sz-code-digit) * min(var(--ts), 1.5)); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; transition: background var(--t-press) var(--dec), color var(--t-press) var(--dec), opacity var(--t-state) var(--dec); }
+.box.gap { margin-left: var(--sp-3); }
+.box.on { background: var(--c-accent-lit); color: var(--accent); box-shadow: none; }
+.code .box.on:nth-last-child(1 of .on) { animation: press var(--t-press) var(--dec); } /* the digit that just arrived */
+@keyframes press { 50% { transform: scale(0.94); } }
+.code.gone .box { opacity: 0.35; }
+.status { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-m); color: var(--ink-mid); }
+/* W31 #13: one status mark, an 8 px dot with its word beside it: your colour on or linked, grey waiting or off. */
+.tile { flex: none; width: var(--status-dot); height: var(--status-dot); border-radius: 50%; background: var(--accent); }
+.tile.off { background: var(--c-dot-off); }
+/* The time left: a thin line draining over the code's 5 minutes, no numbers. */
+.drain { align-self: stretch; max-width: var(--sz-drain-max); margin: 0 auto; width: 100%; height: var(--sz-drain-h); border-radius: var(--r-bar-thin); background: var(--raised); overflow: hidden; }
+.drain i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: drain linear forwards; }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.steps { margin: 0; padding-left: var(--sp-6); align-self: stretch; display: flex; flex-direction: column; gap: var(--sp-3); font-size: var(--fs-m); line-height: 1.4; }
+.steps b, .link-pill { font-weight: var(--fw-strong); }
+.note { margin: 0; align-self: stretch; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-tile); background: var(--raised); color: var(--ink-mid); font-size: var(--fs-s); line-height: 1.45; }
+/* Linked: the six boxes close into one pill (travel, 260 ms). */
+.link-pill { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-6) var(--sp-4) var(--sp-4); border-radius: var(--r-pill); background: var(--raised); font-size: var(--fs-lead); animation: pair-in var(--t-travel) var(--std); }
+@keyframes pair-in { from { transform: scaleX(0.55); opacity: 0.4; } }
+.pill { flex: none; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pill); background: var(--raised); color: var(--ink); font-size: var(--fs-s); box-shadow: inset 0 0 0 var(--hair) var(--edge); }
+@media (prefers-reduced-motion: reduce) { .code .box.on, .link-pill { animation: none; } }
+
+/* W22: what a job acts as on a mouse or keyboard (acts.ts, acts/acts.css): a quiet column at the row's end, at least
+   120 wide; under the words as "Same as …" when the row is too narrow (fitColumns). */
+.line > .acts { min-width: calc(var(--sz-acts-column) * var(--ts)); justify-content: flex-end; padding-left: 0; }
+.acts-same, .acts-w { display: none; font-size: var(--fs-small); color: var(--ink-soft); white-space: nowrap; }
+.acts-same { margin-right: var(--sp-1); }
+.acts-w { color: var(--c-acts-word); margin-left: var(--sp-w2); }
+.line > .acts.under { min-width: 0; flex-basis: 100%; box-sizing: border-box; margin-left: 0; justify-content: flex-start; }
+.acts.under .acts-same, .acts.under .acts-w, .acts.acts-words .acts-same, .acts.acts-words .acts-w { display: inline; }
+.acts > svg, .acts-same, .acts-w { flex: none; }
+.acts.tight .acts-w, .acts.tighter .acts-same { display: none; }
+
+/* W23 §1–2: large text or a narrow window: the badge column 76 × text size, right-aligned, beside the words; a wider
+   combo widens only its own row; "Same as …" under the words. */
+body.snug .line { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); column-gap: var(--sp-4); row-gap: var(--sp-w2); align-items: center; }
+body.snug .line > .who { grid-row: 1 / span 2; flex-wrap: wrap; row-gap: var(--sp-1); width: auto !important; min-width: calc(var(--sz-snug-badge-column) * var(--ts)) !important; }
+body.snug .su-five .line { max-height: none; } /* words on three lines made the next row overprint them */
+body.snug .su-five .line > .who { min-width: calc(var(--sz-five-snug-badge-column) * var(--ts)) !important; } /* the widest of the five, so all their words start on one edge */
+body.snug .line > .job, body.snug .line > .acts { grid-column: 2; }
+/* Only a name beside the badge: no second row to span, so the name sits on the badge's centre (it rode 6 px high). */
+body.snug .line:has(> :nth-child(2):last-child) > .who { grid-row: auto; }
+body.snug .line > .acts { padding-left: 0 !important; }
+
+/* ---- W26: your own buttons (remap.ts) ---- */
+.crumb { margin: var(--sp-6) auto 0; padding-left: var(--sp-5); font-size: var(--fs-small); color: var(--ink-soft); }
+.bhead { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-3) auto 0; padding-left: var(--sp-5); font-size: var(--fs-head); font-weight: var(--fw-strong); }
+.chg { flex: none; display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-small); color: var(--accent); }
+.chg i { width: var(--status-dot); height: var(--status-dot); border-radius: 50%; background: var(--accent); }
+.chip { flex: none; display: inline-flex; align-items: center; gap: var(--sp-1); padding: var(--sp-w3) var(--sp-3); border-radius: var(--r-pill); background: var(--raised); color: var(--ink-mid); font-size: var(--fs-xs); white-space: nowrap; box-shadow: inset 0 0 0 var(--hair) var(--edge); }
+.chip .ic, .listens .ic, .inote .ic, .aside .ic { width: calc(var(--sz-icon) * var(--ts)); height: calc(var(--sz-icon) * var(--ts)); flex: none; }
+.chip.warn, .listens.amber { background: var(--c-amber-tint); color: var(--c-amber-text); box-shadow: none; }
+/* W31 #12: "Now" and typed digits are tints with words in your colour; full colour is kept for a selected state. */
+.chip.now { background: var(--c-accent-yours); color: var(--accent); font-weight: var(--fw-strong); box-shadow: none; }
+.chip.games { color: var(--ink-soft); }
+.chip.acc i { width: var(--status-dot); height: var(--status-dot); border-radius: 50%; background: var(--accent); }
+.chip.acc.on { background: var(--accent); color: var(--ink-dark); font-weight: var(--fw-strong); }
+.chip.acc.on i { background: var(--ink-dark); }
+.amber { color: var(--c-amber-text); }
+.sub .chiprow { margin-left: var(--sp-3); cursor: pointer; }
+.line.free .job.quiet, .title.quiet, .quiet { color: var(--ink-soft); }
+.line { cursor: pointer; }
+.line > .chg, .line > .chip { margin-left: auto; }
+.line > .chg + .chip, .line > .chg ~ .acts { margin-left: 0; }
+body.snug .line > .chg, body.snug .line > .chip, body.snug .line > .grpname, body.snug .line > .words { grid-column: 2; margin-left: 0; justify-self: start; }
+.line .words { flex: 1 1 auto; min-width: 0; }
+.line .words .job { display: block; }
+.line.pick .job { flex: 0 1 auto; }
+.line.pick > .acts { margin-left: auto; }
+.line.pick > .chip { margin-left: 0; }
+.grpname { font-size: var(--fs-xs); color: var(--ink-faint); }
+.row.info.off { opacity: 0.55; }
+.row .who { flex: none; }
+
+/* A button's page: a slot label column, labels above the values when the column is narrow (W26 §sizes). */
+.card:has(.slot) { container-type: inline-size; }
+.row.slot { flex-wrap: wrap; column-gap: var(--sp-4); cursor: pointer; }
+.sl { flex: none; width: calc(var(--sz-slot-label) * var(--ts)); display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-s); color: var(--ink-soft); }
+.row.slot > .words { flex: 1 1 calc(var(--sz-slot-words) * var(--ts)); min-width: 0; }
+.row.info > .sl { align-self: center; }
+@container (max-width: 560px) {
+  .row.slot { row-gap: var(--sp-w2); }
+  .row.slot > .sl, .row.info > .sl { width: 100%; }
+}
+.row.tryit { margin: var(--sp-4) auto 0; max-width: 100%; border-radius: var(--r-row); background: var(--card); box-shadow: inset 0 0 0 var(--hair) var(--edge); gap: var(--sp-4); }
+.row.tryit.on { box-shadow: inset 0 0 0 var(--st-focus) var(--accent); }
+/* Listening, nothing pressed yet: the button to press breathes. */
+.row.tryit.on > .who:not(.grp) { animation: breathe var(--t-wait) steps(12) infinite; }
+.row.tryit .who .plus { margin: 0 var(--sp-w2); color: var(--ink-faint); }
+/* Try it's answer in the card: the slot the last press would run stays lit until the next press, the way the map lights
+   a label: the row raised, its words in your colour (no side bar: not Inlay's language, Emre 6 Dec 2026). */
+.row.slot.hit { background: var(--raised); }
+.row.slot.hit > .sl, .row.slot.hit .title { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .row.tryit.on > .who { animation: none; } }
+
+/* X: More, opened under its row. */
+.more { margin: var(--sp-w2) var(--sp-2) var(--sp-2); border-radius: var(--r-field); background: var(--raised); padding: var(--sp-1); }
+.more .row { min-height: calc(var(--sz-row-more) + var(--sp-4) * (var(--ts) - 1)); }
+.more .row:focus-visible, body.pad .more .row:focus { background: var(--c-raised-high); }
+
+/* Inline notes (protected, taken, nothing found, Windows keeps). */
+.inote, .nfound { margin: var(--sp-1) var(--sp-2) var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-field); background: var(--raised); }
+.inote.warn { background: var(--c-amber-tint); }
+.inote.warn .nt { color: var(--c-amber-text); }
+.nt { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-body); font-weight: var(--fw-strong); }
+.nb { margin-top: var(--sp-1); font-size: var(--fs-s); color: var(--ink-soft); }
+.nacts { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); }
+.nact { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-s); color: var(--ink-mid); cursor: pointer; }
+.nact.first { color: var(--ink); font-weight: var(--fw-strong); }
+.nact[tabindex]:focus-visible { outline: none; border-radius: var(--r-pill); box-shadow: 0 0 0 var(--st-focus) var(--accent); }
+.nfound { margin: 0; }
+
+/* Listening (find by pressing, record). */
+.listen { display: flex; align-items: center; gap: var(--sp-4); margin: var(--sp-4) auto 0; padding: var(--sp-4) var(--sp-4); border-radius: var(--r-row); box-shadow: inset 0 0 0 var(--st-focus) var(--accent); background: var(--card); }
+.listen.big { flex-direction: column; text-align: center; gap: var(--sp-2); padding: var(--sp-8) var(--sp-4); }
+.aside { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) auto 0; padding-left: var(--sp-5); font-size: var(--fs-s); color: var(--ink-soft); }
+
+/* Keycaps and the shortcut builder. */
+.kcap { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: calc(var(--sp-6) * var(--ts)); min-width: calc(var(--sp-6) * var(--ts)); padding: 0 calc(var(--sp-2) * var(--ts)); border-radius: var(--r-kcap); background: var(--c-kcap-fill); box-shadow: inset 0 0 0 var(--hair) var(--c-kcap-edge), inset 0 calc(-1 * var(--sp-w2)) 0 var(--c-kcap-under); font-size: var(--fs-small); font-weight: var(--fw-strong); color: var(--c-kcap-text); white-space: nowrap; }
+.kcap.big { height: calc(var(--sz-kcap-big) * var(--ts)); min-width: calc(var(--sz-kcap-big) * var(--ts)); padding: 0 calc(var(--sp-4) * var(--ts)); border-radius: var(--r-kcap-big); font-size: var(--fs-lead); }
+.kcap.drawn { padding: 0; width: calc(var(--sp-6) * var(--ts)); } .kcap.drawn svg { width: 70%; height: 70%; } .kcap.big.drawn { width: calc(var(--sz-kcap-big) * var(--ts)); }
+.kcap.dash { background: none; box-shadow: inset 0 0 0 var(--st-line-waiting) var(--c-kcap-dash); color: var(--ink-soft); }
+.caps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-1); }
+.caps .plus { font-size: var(--fs-lead); margin: 0 var(--sp-2); }
+.card.combo { padding: var(--sp-6) var(--sp-4) var(--sp-4); display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); }
+.card.combo .inote { margin: 0; width: 100%; box-sizing: border-box; }
+.listens { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pill); background: var(--raised); font-size: var(--fs-s); color: var(--ink-mid); max-width: 100%; box-sizing: border-box; }
+.listens.quiet { color: var(--ink-soft); }
+.row.tiles { gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-start; }
+.mtile { flex: 1 1 0; min-width: calc(var(--sp-16) * var(--ts)); padding: var(--sp-3) 0; text-align: center; border-radius: var(--r-tile); background: var(--raised); color: var(--ink-mid); font-size: var(--fs-s); font-weight: var(--fw-strong); cursor: pointer; box-shadow: inset 0 0 0 var(--hair) var(--edge); }
+.mtile.on { background: var(--accent); color: var(--ink-dark); box-shadow: none; }
+body.pad .row.tiles:focus .mtile.at { outline: var(--st-focus) solid var(--ink); outline-offset: var(--st-focus); }
+.row.tiles:focus, body.pad .row.tiles:focus { box-shadow: none; background: none; }
+
+/* Text boxes: search, the snippet, an address. */
+.row.search, .row.field { gap: var(--sp-3); }
+.row input { flex: 1 1 auto; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: var(--fs-m); padding: var(--sp-1) 0; }
+.row input::placeholder { color: var(--ink-faint); }
+.row.code input { flex: 0 0 8.5em; margin-right: auto; box-sizing: border-box; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-field); background: var(--raised); box-shadow: inset 0 0 0 var(--hair) var(--edge); text-align: center; text-transform: uppercase; letter-spacing: 0.08em; }
+.row.code input::placeholder { text-transform: none; }
+.count { flex: none; font-size: var(--fs-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.seg.wrapit { flex-wrap: wrap; border-radius: var(--r-segment-track); }
+.row.chips-row { padding: var(--sp-1); flex: 1 1 auto; min-width: 0; }
+.row.chips-row .seg.wrapit { flex: 1 1 auto; min-width: 0; }
+.line.pick .ic { width: calc(var(--sz-icon-pick) * var(--ts)); height: calc(var(--sz-icon-pick) * var(--ts)); color: var(--ink-soft); flex: none; }
+
+/* Undo toast and the one modal (Reset all, focus on Cancel). */
+#toast { position: fixed; left: 50%; bottom: calc(var(--sp-16) * var(--ts)); transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-radius: var(--r-field); background: var(--c-raised-high); box-shadow: var(--shadow-toast), inset 0 0 0 var(--hair) var(--edge); font-size: var(--fs-s); z-index: 20; animation: toastIn var(--t-in) var(--dec); max-width: calc(100vw - var(--sp-12)); box-sizing: border-box; }
+#toast .tk { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--ink); font-weight: var(--fw-strong); cursor: pointer; white-space: nowrap; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, var(--sp-2)); } }
+#modal { position: fixed; inset: 0; background: var(--c-dialog-scrim); display: flex; align-items: center; justify-content: center; z-index: 30; animation: fadeIn var(--t-in) var(--dec); }
+/* W32 #6: while a dialog is open the hint bar sits above its scrim at full strength (it lists the dialog's own keys). */
+body:has(#modal) #hints { position: relative; z-index: 31; }
+@keyframes fadeIn { from { opacity: 0; } }
+.dlg { width: min(var(--sz-dialog), calc(100vw - var(--sp-12))); background: var(--card); border-radius: var(--r-dialog); padding: var(--sp-6); box-shadow: inset 0 0 0 var(--hair) var(--edge), var(--shadow-dialog); }
+/* The button test: over everything, the hint bar too (nothing in it works meanwhile). */
+/* Steered by the controller, the pointer isn't in the way of what's being read. Only over this page, and back with the
+   first move of the mouse or the stick (setMode in settings.ts), so nothing outside it can lose its pointer. */
+body.pad, body.pad * { cursor: none !important; }
+#padtest { position: fixed; inset: 0; background: var(--c-dialog-scrim); display: flex; z-index: 40; }
+.btest { width: min(calc(var(--sp-16) * 9), calc(100vw - var(--sp-8))); box-sizing: border-box; background: var(--card); border-radius: var(--r-dialog); padding: var(--sp-5); box-shadow: inset 0 0 0 var(--hair) var(--edge), var(--shadow-dialog); }
+.btest-pic { display: flex; justify-content: center; margin-top: var(--sp-3); }
+.btest-pic:empty { display: none; }
+/* Buttons that belong together stand together: a small gap inside a group, a wide one between groups. */
+.btest-all { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-6); margin-top: var(--sp-4); }
+.btest-all > div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); }
+.btest-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
+.btest-out { margin-right: auto; font-size: var(--fs-s); color: var(--ink-soft); }
+.btest-all span[data-t] { position: relative; display: inline-flex; justify-content: center; padding: var(--sp-1); margin-bottom: calc(var(--fs-xs) * 1.4); border-radius: var(--r-pill); }
+.btest-all span[data-t] > .bd { opacity: 0.45; }
+.btest-all span.did[data-t] { box-shadow: inset 0 0 0 var(--st-focus) var(--accent); }
+.btest-all span.did[data-t] > .bd, .btest-all span.now[data-t] > .bd { opacity: 1; }
+.btest-all span.now[data-t] { background: var(--accent); }
+/* How long: under its button, its room always kept, so nothing moves. */
+.btest-all i { position: absolute; top: 100%; left: 50%; translate: -50% 0; font: var(--fw-regular) var(--fs-xs)/1.4 inherit; font-family: inherit; font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-soft); }
+.btest-all .now i { color: var(--c-text); }
+.btest-say { height: calc(var(--fs-s) * 2); margin-top: var(--sp-2); display: flex; align-items: center; justify-content: center; font-size: var(--fs-s); color: var(--c-text); white-space: pre; }
+/* A small window or big text: every button and Close still in view; past that the window scrolls. */
+#padtest { overflow: auto; }
+.btest { margin: auto; }
+.btest .da { align-items: center; margin-top: var(--sp-4); }
+@media (max-width: 640px) { .btest { padding: var(--sp-3) var(--sp-4); } .btest-all, .btest .da { margin-top: var(--sp-2); } .btest-all { gap: var(--sp-1) var(--sp-2); } .btest-say { margin-top: 0; } }
+@media (max-height: 480px) { .btest { padding-block: var(--sp-2); } .btest-all, .btest .da { margin-top: var(--sp-1); } }
+.btest-n { font-variant-numeric: tabular-nums; font-size: var(--fs-s); color: var(--ink-soft); }
+.dt { font-size: var(--fs-lead); font-weight: var(--fw-strong); }
+.db { margin-top: var(--sp-2); font-size: var(--fs-s); line-height: 1.45; color: var(--ink-soft); }
+.da { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: var(--sp-5); }
+.da button { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pill); border: 0; font: inherit; font-size: var(--fs-s); cursor: pointer; background: var(--raised); color: var(--ink); outline: none; }
+.da button:focus-visible, .btest button:focus, body.pad .da button:focus { box-shadow: 0 0 0 var(--st-focus) var(--accent); }
+.da .db-a { background: var(--c-amber-tint); color: var(--c-amber-text); }
+/* Hold to confirm: the amber fill grows across the button while A is held; let go early and it drains back. */
+.da .db-a { position: relative; overflow: hidden; isolation: isolate; }
+.da .db-a .fill { position: absolute; inset: 0; z-index: -1; background: var(--c-amber-fill); transform: scaleX(0); transform-origin: left; transition: transform var(--t-drain-back) var(--dec); }
+.da .db-a.holding .fill { transform: scaleX(1); transition: transform var(--hold, var(--t-hold-confirm)) linear; }
+@media (prefers-reduced-motion: reduce) { #toast, #modal { animation: none; } }
+
+/* W27: "Use this" is the one accent button; Try it lights the slot that would run. */
+.ctawrap { display: flex; justify-content: flex-end; margin: var(--sp-4) auto 0; }
+.row.cta { min-height: 0; padding: var(--sp-3) var(--sp-6); border-radius: var(--r-pill); background: var(--accent); color: var(--ink-dark); font-weight: var(--fw-strong); font-size: var(--fs-body); cursor: pointer; }
+.row.cta:focus-visible, body.pad .row.cta:focus { background: var(--accent); box-shadow: 0 0 0 var(--st-ring-gap) var(--bg), 0 0 0 var(--st-ring-outer) var(--accent); }
+.row.slot.flash { animation: slotFlash var(--t-slot-flash) var(--dec); }
+@keyframes slotFlash { 0%, 22% { background: color-mix(in srgb, var(--accent) 15%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .row.slot.flash { animation: none; background: color-mix(in srgb, var(--accent) 15%, transparent); } }
+/* W27: "How long it acts" goes under its label and wraps its choices when the column is narrow. */
+.more .seg-row { flex-wrap: wrap; row-gap: var(--sp-2); }
+.more .seg-row .seg { flex-wrap: wrap; max-width: 100%; border-radius: var(--r-segment-track); }
+body.snug .line.stack { grid-template-columns: minmax(0, 1fr); }
+body.snug .line.stack > .who { grid-row: auto; justify-content: flex-start; }
+body.snug .line.stack > * { grid-column: 1 !important; }
+
+/* Other programs: a row's steps, opened under it (settings.ts otherRows) */
+.chev.open { transform: rotate(90deg); }
+/* A program row's steps belong to the row above: no divider between them, the numbers on the titles' edge,
+   the same clear space below as any row (check mode: "text too close to the row's edge", "text not lined up"). */
+.row.howto { display: block; min-height: 0; padding: var(--sp-w2) var(--sp-4) var(--sp-4); }
+.row.howto::before { display: none; }
+/* W31 #23: the steps on an inset panel (radius 10, sunken, padding 12); its edge 12 before the row's words, so the
+   numbers start on the title's x. */
+.row.howto ol { margin: 0 calc(-1 * var(--sp-3)); padding: var(--sp-3); background: var(--c-sunken); border-radius: var(--r-inset-panel); list-style: none; counter-reset: step; color: var(--ink-soft); font-size: var(--fs-s); line-height: 1.5; }
+.row.howto li { counter-increment: step; display: grid; grid-template-columns: calc(var(--sp-5) * var(--ts)) minmax(0, 1fr); }
+.row.howto li::before { content: counter(step) "."; color: var(--ink-faint); }
+.row.howto li + li { margin-top: calc(var(--sp-2) * var(--ts)); }
+
+/* W28 the controller map (kitmap.ts): Inlay's device kit with labels round it. Labels never move; focus and presses
+   only relight. Sizes from W28 §2: badge 22–26, gap 8, name 14 bold, 14 from the picture. */
+/* The kit draws its letters in "I" and "R" (Inter and Roboto on Android's pages); here they use Inlay's own font. */
+@font-face { font-family: "I"; src: url("/atkinson_next.ttf") format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "R"; src: url("/atkinson_next.ttf") format("truetype"); font-weight: 100 900; }
+.kmap { position: relative; margin: var(--sp-2) auto var(--sp-1); width: 100%; }
+.kmap .kpic { position: absolute; }
+.kmap .kpic > * { position: absolute; left: 0; top: 0; }
+/* No controller: the picture rests at 45 %, its lit parts full strength (kitmap.ts picture, W32 follow-up 2). */
+.kdim { position: relative; }
+.kdim > svg { opacity: 0.45; }
+.kdim > .klit { position: absolute; inset: 0; mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
+.kmap .kover, .kmap .kline { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.kmap .klbl { position: absolute; display: flex; align-items: center; gap: var(--map-words-gap); transform: translateY(-50%); }
+.kmap .klbl .bc { flex: none; display: flex; justify-content: center; min-width: calc(var(--map-badge-column) * var(--ts)); } /* W31 #10: one badge column a side (kitmap.ts space) */
+.kmap .klbl.L { justify-content: flex-end; text-align: right; }
+.kmap .klbl.T { transform: translate(-50%, -50%); white-space: nowrap; }
+.kmap .klbl .ws { display: flex; flex-direction: column; min-width: 0; max-width: calc(var(--map-label-max) * var(--ts)); }
+.kmap .klbl.L .ws { align-items: flex-end; }
+.kmap .klbl .nm { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink); line-height: 1.22; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kmap .klbl.lit .nm { color: var(--accent); }
+.kmap .klbl.free .nm { color: var(--c-map-free); font-weight: var(--fw-regular); }
+.kmap .klbl .s2 { font-size: var(--fs-xs); color: var(--ink-soft); }
+.kmap .klbl .t1 { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.kmap .klbl .cd { flex: none; width: var(--status-dot); height: var(--status-dot); border-radius: 50%; background: var(--accent); }
+.kmap .klbl .hv { color: var(--c-amber); display: inline-flex; }
+.kmap .klbl .hv .ic { width: var(--sz-icon); height: var(--sz-icon); }
+.kmap .knote { position: absolute; left: 0; right: 0; text-align: center; font-size: var(--fs-s); line-height: 1.43; color: var(--ink-soft); }
+/* W33: the map's card, built like the Preview card; its padding is the map group's air on every side (kitmap.ts mount). */
+.kcard { display: flow-root; background: var(--card); border-radius: var(--r-preview-card); box-shadow: inset 0 0 0 var(--hair) var(--edge); padding: 0 var(--sp-6); box-sizing: border-box; }
+#preview .kcard { padding: 0 var(--sp-8); }
+@media (max-width: 640px) { .kcard { padding: 0 var(--sp-4); } }
+body.cramped .kcard, body.cramped #preview .kcard { padding: 0 var(--sp-4); }
+.kmap .kbub { position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2); border-radius: var(--r-pill); background: var(--raised); box-shadow: inset 0 0 0 var(--hair) var(--edge), var(--shadow-bubble); white-space: nowrap; z-index: 1; }
+.kmap .kbub .nm { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--ink); }
+.kmap .kbub.dock { position: fixed; } /* the picture out of view: 12 above the hint bar (kitmap.ts placeBub) */
+.kmap.below .kbub, .kmap.quiet .kbub { transform: translateX(-50%); left: 50%; max-width: calc(100% - var(--sp-2)); width: max-content; white-space: normal; box-sizing: border-box; }
+.kmap .kbub.side { transform: translateY(-50%); max-width: none; white-space: nowrap; } /* beside the drawing (kitmap.ts placeBub) */
+.kmap .kbub.none { visibility: hidden; }
+/* Beside the list (window 1500+): the map in the preview column, which stays put while the list scrolls. */
+#content > .wrap.mapwide > #preview { position: sticky; top: 0; }
+/* A button's page: the kit picture, only that button lit (W28 §6), hidden below 640 wide. */
+.bhead .bname { display: flex; align-items: center; gap: var(--sp-3); flex: 1 1 auto; min-width: 0; }
+.bhead .kmini { flex: none; width: var(--map-picture-min); margin-right: var(--sp-2); }
+@media (max-width: 640px) { .bhead .kmini { display: none; } }
+/* W30: the first run's controller picture. */
+.su-kit { margin: 0 auto; }
+.su-kit > svg { display: block; width: 100%; height: auto; }
+/* Small windows and big text (body.snug): a row's name wraps to a second line instead of being cut ("…" hid what it was). */
+body.snug .row .words > .title { white-space: normal; }
+/* W31 #2: in a short window a Link page keeps its code and its row in view: the breadcrumb names the page, the
+   explaining line and the countdown bar step aside, the card tightens. */
+@media (max-height: 559px) {
+  .sheet h1 + .sheet-sub, .sheet .drain { display: none; }
+  .sheet .crumb { margin-top: var(--sp-2); }
+  .sheet h1 { margin-bottom: var(--sp-2); }
+  .link-card { padding: var(--sp-3); gap: var(--sp-3); }
+}
+/* W31 #21: buttons. Secondary: a quiet pill; primary: your colour (a selected state, as the guide lists). */
+.btns { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--sp-3); }
+.row.btn { min-height: var(--ctl-button-secondary); padding: 0 var(--sp-5); border-radius: var(--r-pill); background: var(--raised); box-shadow: inset 0 0 0 var(--hair) var(--edge); }
+.row.btn.primary { min-height: var(--ctl-button); background: var(--accent); color: var(--ink-dark); box-shadow: none; }
+.row.btn.secondary { align-self: center; }
+.row.btn .title { font-size: var(--fs-s); line-height: var(--lh-s); font-weight: var(--fw-strong); }
+.btns > .row::before { display: none; }
+/* A focused primary keeps its colour; its ring sits a hair outside (an accent ring on accent can't show), as the colour dots' does. */
+.row.btn.primary:focus-visible, body.pad .row.btn.primary:focus { background: var(--accent); box-shadow: 0 0 0 var(--st-focus) var(--bg), 0 0 0 calc(var(--st-focus) * 2) var(--accent); }
+/* W31 #2: a sheet's buttons stay pinned to the bottom of the view (a dialog's footer), so its main action never sits
+   below the fold, whatever the window and text size. */
+.sec:has(> .btns) { position: sticky; bottom: 0; z-index: 1; margin: 0; padding: var(--sp-3) 0; background: var(--bg); }
+.sec:has(> .btns)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--sp-6); background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+/* W31 #9: Help's alternatives under the row's words ("Also LB / RB"), so its badge column stays one width. */
+.job .also { display: flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-1); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: var(--fw-regular); color: var(--ink-soft); }
+/* W31 #8: a row that is its own card (Find a button, whose buttons) starts its first mark at card edge + 20, as
+   every list card does (4 inset + 16 padding). */
+.row.tryit { padding-left: calc(var(--sp-1) + var(--sp-4)); padding-right: calc(var(--sp-1) + var(--sp-4)); }
+/* W31 #6: the button page's controller moves to the side column when there is one. */
+body.two .bhead .kmini { display: none; }
+.kside { width: var(--map-picture); padding-top: var(--sp-8); }
+.kside svg { display: block; width: 100%; height: auto; }
+/* W31 #15: a layer's section header carries its held button at its right, quiet. */
+h2:has(.h2-held) { display: flex; align-items: center; justify-content: space-between; }
+.tile.tile-wait { background: var(--ink-faint); }
+/* The Buttons segments never make the page wider than the window: at big text in a small window they wrap. */
+.sub .seg-row { max-width: 100%; }
+.sub .seg { flex-wrap: wrap; max-width: 100%; border-radius: var(--r-segment-track); }
+/* A list line with no badge (the picker) keeps its words at the row's start in small windows too (W31 #8). */
+body.snug .line:not(:has(> .who)) { grid-template-columns: minmax(0, 1fr); }
+body.snug .line:not(:has(> .who)) > * { grid-column: 1; }
+.sub .row { min-width: 0; max-width: 100%; }
+.sub .seg { min-width: 0; box-sizing: border-box; }
+
+/* W32-1A: big text in a small window (body.cramped, set by settings.ts fitChrome): the chrome steps back first. The hint
+   bar keeps only the main action and Back (short height), the folded tab pill and its row slim down, previews hide.
+   Only then does the window's minimum size grow with the text (settings_min). */
+body.cramped .btest-all { gap: 0 var(--sp-1); }
+body.cramped .btest-all > div { display: contents; }
+body.cramped #hints { min-height: calc(var(--hint-bar-short) * var(--ts)); padding-top: 0; padding-bottom: 0; }
+body.cramped #hints > span:not([data-keep]) { display: none; }
+body.cramped #tabs { padding-top: var(--sp-2); padding-bottom: var(--sp-1); }
+body.cramped #tabpill { padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+body.cramped #preview:not(:has(.kcard)), body.cramped .bhead .kmini { display: none; }

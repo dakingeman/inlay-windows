@@ -1,0 +1,18 @@
+{"v":1,"m":"hello","app":"0.1.0","guide":true,"both":true,"can":[]}
+{"v":1,"m":"hello","app":"0.1.0","guide":true,"both":true,"can":["apps"]}
+{"v":1,"m":"hello","app":"1.0.0","pair":["L3","R3"]}
+{"v":1,"m":"panel","state":"opening"}
+{"v":1,"m":"ok","re":"panel"}
+{"v":1,"m":"panel","state":"closed","to":"window"}
+{"v":1,"m":"keys","show":true}
+{"v":1,"m":"keys","open":false}
+{"v":1,"m":"keys","show":false}
+{"v":1,"m":"pointer","on":true,"window":132456}
+{"v":1,"m":"ok","re":"pointer"}
+{"v":1,"m":"pointer","on":false}
+{"v":1,"m":"shortcuts?"}
+{"v":1,"m":"shortcuts","list":[{"id":"game-x","name":"Lossless Scaling"},{"id":"game-y","name":"Mute microphone"}]}
+{"v":1,"m":"run","shortcut":"game-x","window":132456}
+{"v":1,"m":"refused","re":"run","why":"wrong_window"}
+{"v":1,"m":"switch","to":"apps"}
+{"v":1,"m":"game","window":132456}

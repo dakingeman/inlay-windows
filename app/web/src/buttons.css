@@ -1,0 +1,13 @@
+/* Settings › Buttons (remap.ts): W31 #26 / #12. Every value is a token (tokens.css); nothing typed by hand. */
+
+/* Build a shortcut: Ctrl, Alt, Shift, Win as chips, 32 tall on the pill radius. Picked = the 15 % tint of your colour. */
+.row.tiles .bchip { flex: none; display: inline-flex; align-items: center; box-sizing: border-box; height: var(--ctl-build-chip);
+  padding: 0 var(--sp-4); border-radius: var(--r-pill); background: var(--c-raised); color: var(--ink-mid, var(--c-text));
+  box-shadow: inset 0 0 0 var(--st-hairline) var(--c-edge); font-size: var(--fs-s); font-weight: var(--fw-strong); cursor: pointer; }
+.row.tiles .bchip.on { background: var(--accent); color: var(--c-on-accent); box-shadow: none; } /* W31 #12: a selected chip stays full colour */
+body.pad .row.tiles:focus .bchip.at { outline: var(--st-focus) solid var(--ink, var(--c-text)); outline-offset: var(--st-focus); }
+
+/* "Or" between two cards: a hairline with the word in it, quiet, on the cards' width. */
+.ordiv { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-6) 0 var(--section-below);
+  font-size: var(--fs-xs); line-height: var(--lh-xs); color: var(--c-quiet); }
+.ordiv::before, .ordiv::after { content: ""; flex: 1; border-top: var(--st-hairline) solid var(--c-divider); }

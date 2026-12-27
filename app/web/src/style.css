@@ -1,0 +1,109 @@
+/* Android Inlay's Design.kt tokens, Graphite tone, Soft keys, Glow highlight (design hand-over §0.6, §4). Every value
+   comes from tokens.css (design/tokens.json "keyboard", W32): the keyboard's own units, never × text size. */
+@font-face { font-family: "Atkinson Next"; src: url("/atkinson_next.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+
+:root {
+  --bg: var(--kb-bg); --key: var(--kb-key); --special: var(--kb-special);
+  --accent: var(--c-accent-default); --accent-soft: color-mix(in srgb, var(--accent) 25%, transparent); --glow: color-mix(in srgb, var(--accent) 35%, transparent);
+  --ink: var(--kb-ink); --ink-dark: var(--c-on-accent); --ink-soft: var(--kb-ink-soft);
+  --edge: var(--kb-edge);
+  --room: var(--kb-room); --pad: var(--kb-pad); --corner: var(--kb-key-corner); --panel-corner: var(--kb-panel-corner);
+  --ease-out: cubic-bezier(0.05, 0.7, 0.1, 1); --ease-in: cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; cursor: default; }
+body { font-family: "Atkinson Next", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+
+#panel {
+  position: absolute; left: var(--room); top: var(--room); right: var(--room); bottom: var(--room);
+  background: color-mix(in srgb, var(--bg) 95%, transparent); border-radius: var(--panel-corner);
+  box-shadow: inset 0 0 0 var(--st-hairline) var(--edge), var(--kb-shadow-panel);
+  transition: opacity var(--t-keyboard-open) var(--ease-out), transform var(--t-keyboard-open) var(--ease-out);
+}
+/* Opening: the first frame is already partly visible, so it never feels late. */
+#panel.hidden { opacity: 0.35; transform: translateY(var(--kb-rise)); transition: none; }
+#panel.hidden.from-top { transform: translateY(calc(-1 * var(--kb-rise))); }
+/* Closed: nothing shows, so the window can be placed while it is see-through. */
+#panel.gone { opacity: 0; transition: none; }
+#panel.leaving { opacity: 0; transform: translateY(var(--kb-sink)); transition: opacity var(--t-keyboard-close) var(--ease-in), transform var(--t-keyboard-close) var(--ease-in); }
+#panel.leaving.from-top { transform: translateY(calc(-1 * var(--kb-sink))); }
+
+#keys { position: absolute; left: var(--pad); top: var(--pad); right: var(--pad); bottom: var(--pad); }
+
+.key, .hl, .ghost { position: absolute; box-sizing: border-box; border-radius: var(--corner); }
+.key { background: var(--key); color: var(--ink); display: flex; align-items: center; justify-content: center; transition: transform var(--t-press) ease-out; }
+.key { box-shadow: inset 0 0 0 var(--st-hairline) var(--key-edge, transparent); } /* the Outline theme's thin edges */
+.key.on { box-shadow: none; }
+.key.special { background: var(--special); }
+.key.soft { background: var(--accent-soft); }
+.key.lock { background: var(--accent); color: var(--ink-dark); }
+.key.on { color: var(--ink-dark); background: transparent; }
+.key .char { font-size: var(--kb-char-text); line-height: 1; }
+.key .label { font-size: var(--kb-label-text); color: var(--ink-soft); }
+.key.on .label { color: var(--ink-dark); }
+.key > svg { width: var(--kb-icon); height: var(--kb-icon); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.key.pressed { transform: scale(0.92); transition: none; }
+
+/* Glow (Android): the fill, a hairline of key round it, then a 2 px ring of the highlight colour on the key's own edge. */
+.hl { background: var(--key); box-shadow: inset 0 0 0 var(--kb-ring) var(--accent); pointer-events: none; transition: transform var(--t-press) ease-out; }
+.hl::after { content: ""; position: absolute; inset: var(--kb-ring-gap); border-radius: calc(var(--corner) - var(--kb-ring-gap)); background: var(--accent); }
+.hl.pressed { transform: scale(0.92); transition: none; }
+.ghost { background: var(--accent); pointer-events: none; opacity: 0; }
+
+/* Button badges: the one badge part (badges.css; its sizes come from tokens.css, so the keyboard links it too: without it
+   the badges lost their plate, W32 #1). Corner badges follow Android's keyboard hint badge in keyboard units: 13 tall,
+   sharing the key corner's centre, never under 3 from the edge (KeyGridView badgeInset: max(3, corner - 6.5)). */
+:root { --ts: 1; --kb-badge-in: max(var(--kb-badge-inset-min), calc(var(--corner) - var(--kb-badge) / 2)); }
+.key > .bd.bd { --h: var(--kb-badge); position: absolute; top: var(--kb-badge-in); right: var(--kb-badge-in); pointer-events: none; }
+/* On the tool strip the badge sits before the word (W17 #11), at 16 (W17 #12). */
+.key.tool > .bd.bd { --h: var(--kb-tool-badge); position: static; margin-right: var(--kb-tool-badge-gap); }
+
+/* The tool strip: lower keys, smaller words; the first word is the one R3 takes. */
+.key.tool .label { font-size: var(--kb-tool-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 var(--kb-tool-text-pad-x); }
+.key.tool > svg { width: var(--kb-tool-icon); height: var(--kb-tool-icon); }
+.gapslot { position: absolute; }
+
+/* The accents tray: rises above the key while A is held; the D-pad moves along it. */
+#tray {
+  position: absolute; height: var(--kb-tray-height); padding: var(--kb-tray-pad); box-sizing: border-box; display: flex;
+  border-radius: var(--kb-tray-corner); background: var(--c-raised); box-shadow: inset 0 0 0 var(--st-hairline) var(--edge), var(--kb-shadow-float);
+  opacity: 0; transform: translateY(var(--kb-tray-rise)); pointer-events: none; z-index: 2;
+  transition: opacity var(--t-press) var(--ease-out), transform var(--t-press) var(--ease-out);
+}
+#tray.show { opacity: 1; transform: none; }
+#tray .cell { width: var(--kb-tray-cell-w); height: var(--kb-tray-cell-h); border-radius: var(--kb-tray-cell-corner); display: flex; align-items: center; justify-content: center; color: var(--ink); font-size: var(--kb-tray-text); }
+#tray .cell.on { background: var(--accent); color: var(--ink-dark); }
+
+#note {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80%; padding: var(--kb-note-pad-y) var(--kb-note-pad-x);
+  border-radius: var(--kb-note-corner); background: var(--c-raised); color: var(--ink); font-size: var(--kb-note-text); line-height: 1.35; text-align: center;
+  box-shadow: inset 0 0 0 var(--st-hairline) var(--edge), var(--kb-shadow-float);
+  opacity: 0; pointer-events: none; transition: opacity var(--t-keyboard-open) var(--ease-out);
+}
+#note.show { opacity: 1; }
+
+/* ---- Settings › Look ---- */
+/* Light theme: dark letters, a dark hairline. */
+body[data-light="on"] { --ink: var(--kb-light-ink); --ink-soft: var(--kb-light-ink-soft); --edge: var(--kb-light-edge); }
+/* Highlight styles (Android's HighlightStyle; Glow is the one above). Rings sit on the key's own edge, never outside. */
+body[data-style="solid"] .hl { box-shadow: none; background: var(--accent); }
+body[data-style="solid"] .hl::after { display: none; }
+body[data-style="outline"] .hl { background: color-mix(in srgb, var(--kb-white) 12%, var(--key)); box-shadow: inset 0 0 0 var(--kb-outline-ring) var(--accent); }
+body[data-style="outline"] .hl::after { display: none; }
+/* Lift: the key rises a pixel each side, tinted with your colour, a short bar of it under the letter. */
+body[data-style="lift"] .hl { --lift: color-mix(in srgb, var(--accent) 40%, var(--key)); background: var(--lift); box-shadow: 0 0 0 var(--st-hairline) var(--lift), var(--kb-shadow-lift); }
+body[data-style="lift"] .hl::after { inset: auto 36% var(--kb-lift-bar); height: var(--kb-lift-bar); border-radius: var(--kb-lift-bar-corner); }
+body[data-style="outline"] .key.on, body[data-style="lift"] .key.on,
+body[data-style="outline"] .key.on .label, body[data-style="lift"] .key.on .label { color: var(--ink); }
+/* Fluid: the highlight glides; Subtle leaves the quick trace (main.ts); Instant just jumps. */
+body[data-motion="fluid"] .hl { transition: left var(--t-keyboard-glide) var(--ease-out), top var(--t-keyboard-glide) var(--ease-out), width var(--t-keyboard-glide) var(--ease-out), height var(--t-keyboard-glide) var(--ease-out), transform var(--t-press) ease-out; }
+/* Button hints off: plain keys. */
+body[data-hints="off"] .key .bd { display: none; }
+/* Light theme: most colours are pale against white keys (Ice 1.2 : 1), so the lit key gets a dark ring on its edge and
+   Outline / Lift use a deeper shade of your colour (each at least 3 : 1 on white). */
+body[data-light="on"] { --deep: color-mix(in srgb, var(--accent) 55%, var(--kb-black)); }
+body[data-light="on"] .hl { box-shadow: inset 0 0 0 var(--kb-ring) var(--kb-light-ring); background: var(--accent); }
+body[data-light="on"] .hl::after { display: none; }
+body[data-light="on"][data-style="outline"] .hl { background: var(--kb-white); box-shadow: inset 0 0 0 var(--kb-outline-ring) var(--deep); }
+body[data-light="on"][data-style="lift"] .hl { --lift: color-mix(in srgb, var(--accent) 45%, var(--kb-white)); background: var(--lift); box-shadow: inset 0 0 0 var(--kb-lift-light-ring) var(--deep), var(--kb-shadow-lift-light); }
+body[data-light="on"][data-style="lift"] .hl::after { display: block; background: var(--deep); }

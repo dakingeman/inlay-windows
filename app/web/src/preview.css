@@ -1,0 +1,124 @@
+/* The live preview card (W19 §A3), one family of pictures (W20 + W21; W31 guide §10). Every class starts with "pv".
+   Every value comes from tokens.css (the ratchet counts hand-typed ones; this file has none). */
+#preview { display: none; }
+body.two #preview { display: block; position: sticky; top: 0; z-index: 3; }
+/* W33 follow-up: the card is the side column's width (up to 624); the stage keeps its size, centred, its caption under it. */
+#preview .pv-card > .pv-st { max-width: calc(var(--preview-card) - var(--sp-4)); margin-inline: auto; }
+#preview .pv-card > .pv-cap { max-width: calc(var(--preview-card) - var(--sp-4) - var(--sp-6)); margin-inline: auto; }
+#preview .pv-card, #g .pv-card { --ac: var(--accent); background: var(--card); border-radius: var(--r-preview-card); box-shadow: inset 0 0 0 var(--hair, var(--st-hairline)) var(--edge); padding: var(--sp-2); box-sizing: border-box; }
+
+/* The stage: 440 × 260, sunken, one hairline edge. Pictures don't grow with text; captions do. */
+.pv-st { --ts: 1; } /* pictures never grow with Windows text size; captions do */
+.pv-st { display: block; width: 100%; height: auto; border-radius: var(--r-stage); background: var(--c-sunken); box-shadow: inset 0 0 0 var(--st-hairline) var(--c-edge); font-family: "Atkinson Next", "Segoe UI", sans-serif; }
+.pv-st * { transform-box: fill-box; }
+/* Scales about its own centre. Under fill-box a transform-origin in px counts from the shape's own corner, not the
+   stage's: Sound's first tile once pulsed 7 right and 10 low (W31 #22). */
+.pv-own { transform-origin: center; }
+.pv-cap { margin: var(--sp-3) var(--sp-3) var(--sp-2); font-size: var(--fs-s); line-height: var(--lh-s); color: var(--c-quiet); }
+.pv-cap b { color: var(--c-text); font-weight: var(--fw-strong); }
+
+/* Parts. Tiles take their 6 % fill from tokens.json (preview.tile.fill) as an attribute; lit ones the 25 % tint. */
+.pv-ac { fill: var(--ac); }
+.pv-ace { fill: var(--ac); stroke: var(--c-on-accent); stroke-width: var(--st-lit-edge); }
+.pv-arrow { fill: var(--c-text); stroke: var(--c-on-accent); }
+.pv-litkey { fill: var(--ac); stroke: var(--c-on-accent); }
+.pv-pressed { filter: brightness(.78); }
+.pv-tl { stroke: var(--c-edge-strong); stroke-width: var(--st-hairline); }
+.pv-tl.pv-tl-lit { fill: var(--c-accent-lit); stroke: var(--ac); stroke-width: var(--st-lit-edge); }
+.pv-tile2 { fill: var(--c-raised); }
+.pv-dev { fill: var(--c-raised); }
+.pv-line { fill: var(--c-edge-strong); }
+.pv-ln { stroke: var(--c-edge-strong); stroke-width: var(--st-line-waiting); fill: none; }
+.pv-acl { stroke: var(--ac); stroke-width: var(--st-line-linked); fill: none; stroke-linecap: round; }
+.pv-wait { stroke: var(--c-edge-strong); stroke-width: var(--st-line-waiting); stroke-dasharray: 6 6; fill: none; }
+.pv-dots { stroke-dasharray: 2 6; stroke-linecap: round; }
+.pv-sep { stroke: var(--c-divider); stroke-width: var(--st-hairline); }
+.pv-dash { fill: none; stroke: var(--c-edge-strong); stroke-width: var(--st-line-waiting); stroke-dasharray: 5 6; }
+.pv-rest { fill: var(--c-divider); }
+.pv-band { fill: var(--c-accent-yours); }
+.pv-off { fill: var(--c-scrim); }
+.pv-carry { fill: none; stroke: var(--ac); stroke-width: var(--st-focus); }
+.pv-ring { fill: none; stroke: var(--ac); stroke-width: var(--st-lit-edge); }
+.pv-edged { stroke: var(--c-edge-strong); stroke-width: var(--st-hairline); }
+.pv-panel { fill: var(--c-card); stroke: var(--c-edge-strong); stroke-width: var(--st-hairline); }
+.pv-pill { fill: var(--c-track); }
+.pv-screen { fill: var(--c-sunken); }
+.pv-clip { fill: var(--c-text); }
+.pv-hlring { fill: none; stroke: var(--ac); stroke-width: var(--st-focus); }
+.pv-tint { fill: var(--c-accent-lit); }
+/* Status (W31 #13): one 8 px dot and a word. Your colour = on or linked, quiet grey = waiting or off, amber = problem. */
+.pv-dot-on { fill: var(--ac); }
+.pv-dot-off { fill: var(--c-quiet); }
+.pv-dt { flex: none; width: var(--status-dot); height: var(--status-dot); border-radius: var(--r-pill); background: var(--ac); margin-right: var(--sp-1); }
+.pv-dt.wait { background: var(--c-quiet); }
+.pv-dt.warn { background: var(--c-warn); }
+.pv-sw { font-size: var(--fs-s); color: var(--c-text); }
+/* Glyphs (the 1.8-stroke family, 24 box): in tiles, and on the keyboard's own keys in the keyboard's ink. */
+.pv-ic, .pv-kic { fill: none; stroke: currentColor; stroke-width: var(--st-icon); stroke-linecap: round; stroke-linejoin: round; }
+.pv-ic { color: var(--c-text); }
+.pv-ic.pv-dim { color: var(--c-quiet); }
+.pv-kb { color: var(--c-text); }
+.pv-kb.pv-light { color: var(--c-on-accent); }
+
+/* Words: labels 12, names 14, a button's job 20 (drawn in user units, so they keep their place at any text size). */
+.pv-lbl { font-size: var(--fs-xs); fill: var(--c-quiet); }
+.pv-lbl.pv-big { font-size: var(--fs-s); }
+.pv-lblw { font-size: var(--fs-s); fill: var(--c-text); font-weight: var(--fw-strong); }
+.pv-num { font-size: var(--fs-xs); font-weight: var(--fw-strong); fill: var(--c-on-accent); }
+.pv-key { font-size: var(--fs-xs); fill: currentColor; }
+.pv-key.pv-on { fill: var(--c-on-accent); font-weight: var(--fw-strong); }
+.pv-cliptx { font-size: var(--fs-xs); font-weight: var(--fw-strong); fill: var(--c-on-accent); }
+/* A tile's words: wrapped by the browser (balanced), a quiet sub-line under them. */
+.pv-tw { height: 100%; display: flex; flex-direction: column; justify-content: center; font-size: var(--fs-s); font-weight: var(--fw-strong); line-height: var(--lh-s); color: var(--c-text); text-wrap: balance; }
+.pv-tw.pv-mid { align-items: center; text-align: center; }
+.pv-tw.pv-dim { color: var(--c-quiet); }
+.pv-sub { font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: var(--fw-regular); color: var(--c-quiet); }
+.pv-fo { display: flex; align-items: center; gap: var(--sp-1); white-space: nowrap; }
+.pv-fo.pv-c { justify-content: center; }
+.pv-fo.pv-end { justify-content: flex-end; }
+.pv-fo.pv-wide { gap: var(--sp-3); }
+.pv-q { font-size: var(--fs-xs); color: var(--c-quiet); }
+.pv-w { font-size: var(--fs-s); font-weight: var(--fw-strong); color: var(--c-text); margin-left: var(--sp-1); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A long job name gives way ("…"), never its keys: they'd be cut off at the picture's edge. */
+.pv-fo .pv-w, .pv-row .pv-w { flex: 0 1 auto; }
+.pv-job { font-size: var(--fs-l); font-weight: var(--fw-strong); color: var(--c-text); margin-left: var(--sp-3); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A button's lines: one block, its lines on one left edge, the block centred in the stage both ways. */
+.pv-box { height: 100%; display: flex; }
+.pv-list { margin: auto; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.pv-row { display: flex; align-items: center; gap: var(--sp-1); white-space: nowrap; max-width: 100%; min-width: 0; min-height: var(--lh-l); }
+.pv-row.pv-acts { margin-top: var(--sp-1); min-height: var(--lh-xl); }
+.pv-row.pv-lab { margin-top: var(--sp-3); min-height: var(--lh-s); }
+.pv-row.pv-lab:first-of-type, .pv-rule + .pv-row.pv-lab { margin-top: 0; }
+.pv-rule { align-self: stretch; height: var(--st-hairline); background: var(--c-divider); margin: var(--sp-4) 0; }
+
+/* W22 "acts as" inside a picture: under the job with its words ("Same as … left click"); at the end of the other lines. */
+.pv-fo .acts, .pv-row .acts { flex: 1 0 auto; }
+.pv-fo .acts.acts-words, .pv-fo > .acts:first-child, .pv-row > .acts:first-child { margin-left: 0; padding-left: 0; }
+/* A badge in a caption (the job map's own buttons) keeps 3 px clear of the line above, as in hints. */
+.pv-cap:has(.bd, .hold) { line-height: max(var(--lh-s), calc(var(--badge-hold-capsule) + var(--sp-1))); }
+
+/* W30: several controllers, one quiet chip under the picture. */
+.pv-chip { display: block; width: max-content; margin: 0 auto; padding: 0 var(--chip-pad-x); height: var(--chip-height); line-height: var(--chip-height); border-radius: var(--r-pill); background: var(--raised); font-size: var(--fs-xs); font-weight: var(--fw-strong); color: var(--ink-soft); }
+
+/* W39: the drawn parts: Inlay's symbol (dim = switched off), a controller at a picture's size, a big key. */
+.pv-symk { fill: var(--c-text); }
+.pv-none { opacity: 0; }
+.pv-glyph { font-size: var(--fs-xl); font-weight: var(--fw-strong); fill: var(--c-on-accent); }
+
+/* W40: every device from Inlay's kit: its body, edge, dark parts, one line weight. */
+.pv-kitbody { fill: var(--c-kit-body); stroke: var(--c-kit-edge); stroke-width: var(--st-kit-small); vector-effect: non-scaling-stroke; }
+.pv-kitscreen, .pv-kitscreen0 { fill: var(--c-kit-screen); }
+.pv-kitln { fill: none; stroke: var(--c-kit-edge); stroke-width: var(--st-kit-small); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.pv-kitwell, .pv-kitcap { fill: var(--c-kit-fill); stroke: var(--c-kit-edge); stroke-width: var(--st-kit-small); vector-effect: non-scaling-stroke; }
+.pv-kitlit { fill: var(--ac); }
+.pv-win { fill: var(--c-raised); stroke: var(--c-track); stroke-width: var(--st-line-waiting); }
+.pv-ctl { fill: none; stroke: var(--c-quiet); stroke-width: var(--st-hairline); }
+.pv-clock { font-size: var(--fs-2xs); fill: var(--c-quiet); }
+.pv-thick { stroke-width: var(--st-ring); }
+.pv-k { stroke: var(--key-edge, none); stroke-width: var(--st-hairline); } .pv-k.pv-ac { stroke: none; } .pv-km { vector-effect: non-scaling-stroke; }
+.pv-white { fill: var(--c-text); } .pv-ink { fill: var(--c-on-accent); }
+.pv-onlight .pv-lblw { fill: var(--c-on-accent); } .pv-onlight .pv-w { color: var(--c-on-accent); }
+/* The monitor's stand and desktop: solid parts, no thin lines on their own. */
+.pv-desk { fill: var(--c-kit-desk); }
+.pv-neck { fill: var(--c-kit-neck); }
+.pv-foot { fill: var(--c-kit-edge); }

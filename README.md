@@ -5,14 +5,14 @@
 <p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/still/what-your-controller-can-do.png"><img src="docs/images/what-your-controller-can-do.svg" width="100%" alt="What your controller can do: move and snap windows, type anywhere, click and right-click, switch windows, search in Start, your own shortcuts"></picture></p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Windows-72D6E8?style=flat-square&labelColor=72D6E8" alt="Download for Windows" height="34"></a>
+  <a href="../../releases/latest"><img src="docs/images/badges/download.svg" alt="Download for Windows" height="40"></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/dakingeman/inlay-windows?style=flat-square&color=2A2C35&labelColor=16171D&label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Windows-11-2A2C35?style=flat-square&labelColor=16171D" alt="Windows 11">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/dakingeman/inlay-windows?style=flat-square&color=2A2C35&labelColor=16171D" alt="Licence: GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/tracking-none-2A2C35?style=flat-square&labelColor=16171D" alt="No tracking">
+  <a href="../../releases/latest"><img src="docs/images/badges/release.svg" alt="Latest release"></a>
+  <img src="docs/images/badges/windows.svg" alt="Windows 11">
+  <a href="LICENSE"><img src="docs/images/badges/licence.svg" alt="Licence: GPL-3.0"></a>
+  <img src="docs/images/badges/tracking.svg" alt="No tracking">
 </p>
 
 **Point, click and type on your PC with a game controller.** Made for a PC on the TV, a handheld PC, or a PC you stream to another device. The left stick moves the pointer, A clicks, and a keyboard opens when you click into a text box.

@@ -15,13 +15,15 @@
   <img src="docs/images/badges/tracking.svg" alt="No tracking">
 </p>
 
+<p align="center">
+  <a href="https://github.com/dakingeman/inlay"><img src="docs/images/badges/inlay-for-android.svg" alt="Inlay for Android" height="60"></a>
+</p>
+
 **Point, click and type on your PC with a game controller.** Made for a PC on the TV, a handheld PC, or a PC you stream to another device. The left stick moves the pointer, A clicks, and a keyboard opens when you click into a text box.
 
 When a game is in front, Inlay goes quiet by itself. When you leave the game, it's back.
 
 Free and open source. No ads, no accounts, no tracking.
-
-**On Android?** [Inlay for Android](https://github.com/dakingeman/inlay) is the same keyboard for phones, handhelds and TVs.
 
 <p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/still/pick-up-any-window.png"><img src="docs/images/pick-up-any-window.svg" width="100%" alt="Pick up any window with RT and A, then move, resize, snap, fill the screen, minimise or close it"></picture></p>
 
@@ -251,6 +253,7 @@ You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) and Microsoft'
 - PlayStation controller drawing: after "Dualshock 4 Layout" by Tokyoship, CC BY 3.0.
 - Photos in the pictures: Paul Carmona, David Emrich, SpaceX and @prostotakphoto on [Unsplash](https://unsplash.com), and dinkobraz, RichardMc, suju-foto, NinaSagemerten and others on [Pixabay](https://pixabay.com). Thank you. They're under those sites' own licences, not GPL.
 - The big pictures are drawn, and the apps and games in them are made up. The keyboard in them is Inlay's own. The Windows notice is a real screenshot.
+- The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons](https://creativecommons.org/licenses/by/3.0/) 3.0 Attribution License. Android is a trademark of Google LLC.
 - Controller names belong to their makers. Inlay isn't connected to Microsoft, Sony, Nintendo or Valve.
 
 </details>

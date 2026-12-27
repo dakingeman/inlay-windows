@@ -7,7 +7,7 @@
 
 ## Pictures on the public page
 
-The pictures in `docs/images` are drawn, and the apps and games in them are made up. The keyboard in them is Inlay's own. The photos in them keep their own licences, not GPL:
+The Windows notice in `docs/images` is a real screenshot. The other pictures there are drawn, and the apps and games in them are made up. The keyboard in them is Inlay's own. The photos in them keep their own licences, not GPL:
 
 - [Unsplash](https://unsplash.com): Paul Carmona, David Emrich, SpaceX and @prostotakphoto.
 - [Pixabay](https://pixabay.com): dinkobraz, RichardMc, suju-foto, NinaSagemerten and others.

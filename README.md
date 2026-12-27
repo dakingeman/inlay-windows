@@ -48,6 +48,10 @@ You need Windows 11 and a controller Windows sees as an Xbox controller. [Which 
 
 **Windows may warn you about it.** Inlay is new and isn't signed yet, because the certificate that tells Windows who made an app usually costs money. So Windows can't say who it's from and may ask whether you're sure. All the code is here if you want to check it or build it yourself.
 
+If you're happy to go ahead, choose **More info**, then **Run anyway**. After **More info** it looks like this:
+
+<p><img src="docs/images/windows-notice.png" width="360" alt="The Windows notice after choosing More info. It says Windows protected your PC, unknown publisher, with the buttons Run anyway and Don't run"></p>
+
 **Smart App Control:** on some Windows 11 PCs this setting blocks unsigned apps completely. If it's on for you, Inlay can't run there yet. Please don't switch it off just for Inlay.
 
 ## What Inlay can see, and why
@@ -246,7 +250,7 @@ You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) and Microsoft'
 - English word list: FrequencyWords by Hermit Dave, cleaned in the Inlay-Revised fork by haneeshraja, CC BY-SA 4.0.
 - PlayStation controller drawing: after "Dualshock 4 Layout" by Tokyoship, CC BY 3.0.
 - Photos in the pictures: Paul Carmona, David Emrich, SpaceX and @prostotakphoto on [Unsplash](https://unsplash.com), and dinkobraz, RichardMc, suju-foto, NinaSagemerten and others on [Pixabay](https://pixabay.com). Thank you. They're under those sites' own licences, not GPL.
-- The pictures are drawn, and the apps and games in them are made up. The keyboard in them is Inlay's own.
+- The big pictures are drawn, and the apps and games in them are made up. The keyboard in them is Inlay's own. The Windows notice is a real screenshot.
 - Controller names belong to their makers. Inlay isn't connected to Microsoft, Sony, Nintendo or Valve.
 
 </details>
